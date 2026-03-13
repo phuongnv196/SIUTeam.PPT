@@ -357,7 +357,7 @@ public sealed class PptxDocument : IDisposable
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(data);
-        TemplateBinderEngine.Bind(_presentationPart, data, options ?? new PptxTemplateBindOptions());
+        TemplateBinderEngine.Bind(this, _presentationPart, data, options ?? new PptxTemplateBindOptions());
         return this;
     }
 

@@ -56,11 +56,23 @@ internal static class DemoDeckBuilder
         AddPictureSlides(ppt);
 
         AddTemplateBindingSlide(ppt);
+        AddRepeatedTeamSlides(ppt);
 
         ppt.BindTemplate(new
         {
             customer = new { name = "Contoso" },
             flags = new { approved = true }
+            ,
+            highlights = new[]
+            {
+                new { title = "Fast packaging", value = "Zero validator errors" },
+                new { title = "Template binding", value = "Nested parser tokens" },
+            },
+            team = new[]
+            {
+                new { name = "Alice", role = "PM", score = 92 },
+                new { name = "Bob", role = "Engineer", score = 88 },
+            }
         });
 
         ppt.Save();
@@ -415,6 +427,30 @@ internal static class DemoDeckBuilder
             new PptxTextBodyOptions { MarginLeft = 45720, MarginTop = 22860, MarginRight = 45720, MarginBottom = 22860 },
             "Template Binding Demo");
 
+        slide.AddTextBox(
+            PptxRect.FromPixels(60, 280, 360, 70),
+            new[] { PptxParagraph.FromText("{{#each highlights}}{{title}} - {{value}}{{/each}}", 1800, "Aptos", Ink) },
+            name: "Repeated Highlight");
+
+        slide.AddTable(PptxRect.FromPixels(470, 250, 420, 170), 2, 2, name: "Team Summary");
+        slide.SetTableCellText("Team Summary", 0, 0, "Member");
+        slide.SetTableCellText("Team Summary", 0, 1, "Score");
+        slide.SetTableCellText("Team Summary", 1, 0, "{{#each team}}{{name}}{{/each}}");
+        slide.SetTableCellText("Team Summary", 1, 1, "{{#each team}}{{score}}{{/each}}");
+
+        slide.SetTransition(PptxTransitionType.Fade, 350);
+    }
+
+    private static void AddRepeatedTeamSlides(PptxDocument ppt)
+    {
+        var slide = CreateSectionSlide(ppt, "Team Member", "This template slide is duplicated once per team item during BindTemplate.");
+        slide.AddTextBox(
+            PptxRect.FromPixels(10, 10, 10, 10),
+            new[] { PptxParagraph.FromText("{{#each team}}{{/each}}", 1200, "Aptos", Ink) },
+            name: "Team Slide Repeat Marker");
+        slide.AddTextBox(PptxRect.FromPixels(60, 140, 900, 70), "Name: {{name}}", 2200, "Aptos Display", Ink);
+        slide.AddTextBox(PptxRect.FromPixels(60, 220, 900, 50), "Role: {{role}}", 1800, "Aptos", Ink);
+        slide.AddTextBox(PptxRect.FromPixels(60, 290, 900, 50), "Score: {{score}}", 1800, "Consolas", Accent);
         slide.SetTransition(PptxTransitionType.Fade, 350);
     }
 

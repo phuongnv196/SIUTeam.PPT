@@ -1,8 +1,8 @@
-# Checklist Phase 2 (cap nhat 2026-03-13)
+# Checklist Phase 2 (cap nhat 2026-03-14)
 
 ## Tong quan
 
-- Trang thai test hien tai: 130/130 tests pass.
+- Trang thai test hien tai: 134/134 tests pass.
 - Da co implementation cho nen tang WS2, WS3, WS4.
 - Da hoan tat WS1 matrix baseline + artifacts/reporting.
 - Chua hoan tat WS5 perf/devex.
@@ -69,12 +69,13 @@
 - [x] Da support {{this}} cho primitive item trong #each.
 - [x] Da co tests cho nested object/dictionary, strict/non-strict, if/each.
 - [x] Da support placeholder va block token split qua nhieu DrawingML runs trong cung paragraph.
+- [x] Da support repeat slide duplication qua marker {{#each ...}}{{/each}} o slide template.
+- [x] Da support shape expansion va table-row expansion cho #each theo output layout semantics.
+- [x] Da thay regex MVP bang parser/token-graph co nesting cho template binder.
 
 ### Chua lam
 
-- [ ] Chua support repeat slide duplication.
-- [ ] Chua support shape/table-row expansion cho #each theo output layout semantics.
-- [ ] Chua co parser/token-graph day du (hien tai dang regex MVP cho text node).
+- [x] (Khong con muc WS4 quan trong dang mo trong pham vi template expansion baseline.)
 
 ## WS5 - Performance, Tooling, Docs
 
@@ -91,5 +92,5 @@
 
 ## Ket luan
 
-- Da xong phan nen tang quan trong: policy hardening, chart strategy selector, workbook embedding bat dau, template binder MVP (text/if/each).
-- Cac phan can tiep tuc de dat release gate phase 2: WS4 expansion semantics va WS5 perf/devex.
+- Da dong baseline cho WS1, WS2, WS3 va WS4; template engine da co parser/token-graph, slide repeat, shape expansion, table-row expansion.
+- Phan con lai de dat release gate phase 2 tap trung vao WS5 perf/devex.

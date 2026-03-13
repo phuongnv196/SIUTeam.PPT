@@ -2,6 +2,8 @@ using DocumentFormat.OpenXml.Packaging;
 using SIUTeam.PPT;
 using Xunit;
 using DrawText = DocumentFormat.OpenXml.Drawing.Text;
+using A = DocumentFormat.OpenXml.Drawing;
+using P = DocumentFormat.OpenXml.Presentation;
 
 namespace SIUTeam.PPT.Tests;
 
@@ -351,6 +353,165 @@ public class TemplateBindingTests
         }
     }
 
+    [Fact]
+    public void BindTemplate_NestedEachAndIf_RendersWithParserTokenGraph()
+    {
+        var filePath = OpenXmlTestHelper.CreateTempPath("bind-nested-parser");
+        try
+        {
+            using (var ppt = PptxDocument.Create(filePath))
+            {
+                ppt.AddSlide().AddTextBox(
+                    PptxRect.FromPixels(50, 50, 700, 80),
+                    "Users: {{#each users}}[{{name}}{{#if active}}*{{/if}}]{{/each}}");
+
+                ppt.BindTemplate(new
+                {
+                    users = new[]
+                    {
+                        new { name = "Alice", active = true },
+                        new { name = "Bob", active = false },
+                    }
+                });
+                ppt.Save();
+            }
+
+            Assert.Contains("Users: [Alice*][Bob]", ReadAllText(filePath));
+        }
+        finally
+        {
+            if (File.Exists(filePath)) File.Delete(filePath);
+        }
+    }
+
+    [Fact]
+    public void BindTemplate_RepeatSlide_DuplicatesSlidePerItem()
+    {
+        var filePath = OpenXmlTestHelper.CreateTempPath("bind-repeat-slide");
+        try
+        {
+            using (var ppt = PptxDocument.Create(filePath))
+            {
+                ppt.AddSlide().AddTextBox(
+                    PptxRect.FromPixels(10, 10, 10, 10),
+                    new[] { PptxParagraph.FromText("{{#each users}}{{/each}}") },
+                    name: "Slide Repeat Marker");
+
+                ppt.GetSlide(0).AddTextBox(
+                    PptxRect.FromPixels(50, 50, 400, 80),
+                    "User: {{name}}");
+
+                ppt.BindTemplate(new
+                {
+                    users = new[]
+                    {
+                        new { name = "Alice" },
+                        new { name = "Bob" },
+                    }
+                });
+                ppt.Save();
+            }
+
+            using var doc = PresentationDocument.Open(filePath, false);
+            Assert.Equal(2, doc.PresentationPart!.Presentation!.SlideIdList!.Count());
+
+            var slideTexts = ReadSlideTexts(filePath);
+            Assert.Contains("User: Alice", slideTexts[0]);
+            Assert.Contains("User: Bob", slideTexts[1]);
+            Assert.DoesNotContain("{{#each users}}{{/each}}", string.Concat(slideTexts));
+        }
+        finally
+        {
+            if (File.Exists(filePath)) File.Delete(filePath);
+        }
+    }
+
+    [Fact]
+    public void BindTemplate_EachRootShape_DuplicatesShapePerItem()
+    {
+        var filePath = OpenXmlTestHelper.CreateTempPath("bind-repeat-shape");
+        try
+        {
+            using (var ppt = PptxDocument.Create(filePath))
+            {
+                ppt.AddSlide().AddTextBox(
+                    PptxRect.FromPixels(50, 50, 400, 80),
+                    new[] { PptxParagraph.FromText("{{#each items}}Item {{name}}{{/each}}") },
+                    name: "Repeated Item");
+
+                ppt.BindTemplate(new
+                {
+                    items = new[]
+                    {
+                        new { name = "A" },
+                        new { name = "B" },
+                        new { name = "C" },
+                    }
+                });
+                ppt.Save();
+            }
+
+            using var doc = PresentationDocument.Open(filePath, false);
+            var slide = doc.PresentationPart!.SlideParts.Single().Slide!;
+            var shapes = slide.CommonSlideData!.ShapeTree!.Elements<P.Shape>()
+                .Where(x => x.NonVisualShapeProperties?.NonVisualDrawingProperties?.Name?.Value?.StartsWith("Repeated Item", StringComparison.Ordinal) == true)
+                .ToList();
+
+            Assert.Equal(3, shapes.Count);
+            Assert.Contains("Item A", string.Concat(shapes[0].Descendants<DrawText>().Select(x => x.Text)));
+            Assert.Contains("Item B", string.Concat(shapes[1].Descendants<DrawText>().Select(x => x.Text)));
+            Assert.Contains("Item C", string.Concat(shapes[2].Descendants<DrawText>().Select(x => x.Text)));
+        }
+        finally
+        {
+            if (File.Exists(filePath)) File.Delete(filePath);
+        }
+    }
+
+    [Fact]
+    public void BindTemplate_EachTableRow_DuplicatesRowsPerItem()
+    {
+        var filePath = OpenXmlTestHelper.CreateTempPath("bind-repeat-row");
+        try
+        {
+            using (var ppt = PptxDocument.Create(filePath))
+            {
+                var slide = ppt.AddSlide();
+                slide.AddTable(PptxRect.FromPixels(50, 50, 500, 180), 2, 2, name: "Users Table");
+                slide.SetTableCellText("Users Table", 0, 0, "Name");
+                slide.SetTableCellText("Users Table", 0, 1, "Score");
+                slide.SetTableCellText("Users Table", 1, 0, "{{#each users}}{{name}}{{/each}}");
+                slide.SetTableCellText("Users Table", 1, 1, "{{#each users}}{{score}}{{/each}}");
+
+                ppt.BindTemplate(new
+                {
+                    users = new[]
+                    {
+                        new { name = "Alice", score = 10 },
+                        new { name = "Bob", score = 20 },
+                    }
+                });
+                ppt.Save();
+            }
+
+            using var doc = PresentationDocument.Open(filePath, false);
+            var table = doc.PresentationPart!.SlideParts.Single().Slide!
+                .Descendants<A.Table>()
+                .Single();
+            var rows = table.Elements<A.TableRow>().ToList();
+
+            Assert.Equal(3, rows.Count);
+            Assert.Equal("Alice", GetCellText(rows[1], 0));
+            Assert.Equal("10", GetCellText(rows[1], 1));
+            Assert.Equal("Bob", GetCellText(rows[2], 0));
+            Assert.Equal("20", GetCellText(rows[2], 1));
+        }
+        finally
+        {
+            if (File.Exists(filePath)) File.Delete(filePath);
+        }
+    }
+
     // ── StrictMode ────────────────────────────────────────────────────────────
 
     [Fact]
@@ -662,6 +823,19 @@ public class TemplateBindingTests
             doc.PresentationPart!.SlideParts
                    .SelectMany(sp => (sp.Slide ?? throw new InvalidOperationException("Slide is not initialized.")).Descendants<DrawText>())
                .Select(t => t.Text ?? string.Empty));
+    }
+
+    private static IReadOnlyList<string> ReadSlideTexts(string filePath)
+    {
+        using var doc = PresentationDocument.Open(filePath, false);
+        return doc.PresentationPart!.SlideParts
+            .Select(sp => string.Concat((sp.Slide ?? throw new InvalidOperationException("Slide is not initialized.")).Descendants<DrawText>().Select(t => t.Text ?? string.Empty)))
+            .ToList();
+    }
+
+    private static string GetCellText(A.TableRow row, int columnIndex)
+    {
+        return string.Concat(row.Elements<A.TableCell>().ElementAt(columnIndex).Descendants<DrawText>().Select(x => x.Text ?? string.Empty));
     }
 
     private static int CountOccurrences(string text, string value) =>
