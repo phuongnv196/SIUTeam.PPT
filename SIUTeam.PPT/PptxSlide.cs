@@ -364,22 +364,26 @@ public sealed partial class PptxSlide
             new PptxTextBodyOptions());
     }
 
-    public PptxSlide AddTextBox(PptxRect rect, IReadOnlyList<PptxParagraph> paragraphs, PptxTextBodyOptions? options = null, string? name = null)
+    public PptxSlide AddTextBox(PptxRect rect, IReadOnlyList<PptxParagraph> paragraphs, PptxTextBodyOptions? options = null, string? name = null, PptxVisualEffectsOptions? effects = null)
     {
         var shapeTree = GetShapeTree();
         var id = NextShapeId(shapeTree);
+
+        var shapeProperties = new P.ShapeProperties(
+            new A.Transform2D(
+                new A.Offset { X = rect.X, Y = rect.Y },
+                new A.Extents { Cx = rect.Width, Cy = rect.Height }),
+            new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle },
+            new A.NoFill());
+
+        ApplyVisualEffects(shapeProperties, effects);
 
         var shape = new P.Shape(
             new P.NonVisualShapeProperties(
                 new P.NonVisualDrawingProperties { Id = id, Name = name ?? $"TextBox {id}" },
                 new P.NonVisualShapeDrawingProperties(new A.ShapeLocks { NoGrouping = true }),
                 new P.ApplicationNonVisualDrawingProperties()),
-            new P.ShapeProperties(
-                new A.Transform2D(
-                    new A.Offset { X = rect.X, Y = rect.Y },
-                    new A.Extents { Cx = rect.Width, Cy = rect.Height }),
-                new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle },
-                new A.NoFill()),
+            shapeProperties,
             BuildPresentationTextBody(paragraphs, options));
 
         shapeTree.Append(shape);
@@ -387,24 +391,28 @@ public sealed partial class PptxSlide
         return this;
     }
 
-    public PptxSlide AddRectangle(PptxRect rect, PptxColor fillColor, PptxColor? lineColor = null)
+    public PptxSlide AddRectangle(PptxRect rect, PptxColor fillColor, PptxColor? lineColor = null, PptxVisualEffectsOptions? effects = null)
     {
         var shapeTree = GetShapeTree();
         var id = NextShapeId(shapeTree);
         var stroke = lineColor ?? PptxColor.Black;
+
+        var shapeProperties = new P.ShapeProperties(
+            new A.Transform2D(
+                new A.Offset { X = rect.X, Y = rect.Y },
+                new A.Extents { Cx = rect.Width, Cy = rect.Height }),
+            new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle },
+            new A.SolidFill(new A.RgbColorModelHex { Val = fillColor.ToHex() }),
+            new A.Outline(new A.SolidFill(new A.RgbColorModelHex { Val = stroke.ToHex() })));
+
+        ApplyVisualEffects(shapeProperties, effects);
 
         var shape = new P.Shape(
             new P.NonVisualShapeProperties(
                 new P.NonVisualDrawingProperties { Id = id, Name = $"Rectangle {id}" },
                 new P.NonVisualShapeDrawingProperties(),
                 new P.ApplicationNonVisualDrawingProperties()),
-            new P.ShapeProperties(
-                new A.Transform2D(
-                    new A.Offset { X = rect.X, Y = rect.Y },
-                    new A.Extents { Cx = rect.Width, Cy = rect.Height }),
-                new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle },
-                new A.SolidFill(new A.RgbColorModelHex { Val = fillColor.ToHex() }),
-                new A.Outline(new A.SolidFill(new A.RgbColorModelHex { Val = stroke.ToHex() }))),
+            shapeProperties,
             new P.TextBody(new A.BodyProperties(), new A.ListStyle(), new A.Paragraph()));
 
         shapeTree.Append(shape);
@@ -412,7 +420,7 @@ public sealed partial class PptxSlide
         return this;
     }
 
-    public PptxSlide AddShape(PptxRect rect, PptxShapeType shapeType, PptxColor? fillColor = null, PptxColor? lineColor = null, string? text = null, int fontSize = 1800)
+    public PptxSlide AddShape(PptxRect rect, PptxShapeType shapeType, PptxColor? fillColor = null, PptxColor? lineColor = null, string? text = null, int fontSize = 1800, PptxVisualEffectsOptions? effects = null)
     {
         var shapeTree = GetShapeTree();
         var id = NextShapeId(shapeTree);
@@ -427,6 +435,8 @@ public sealed partial class PptxSlide
             new A.PresetGeometry(new A.AdjustValueList()) { Preset = openXmlShapeType },
             new A.SolidFill(new A.RgbColorModelHex { Val = fill.ToHex() }),
             BuildOutline(new PptxLineOptions { Color = stroke }));
+
+        ApplyVisualEffects(shapeProperties, effects);
 
         P.TextBody textBody;
         if (!string.IsNullOrEmpty(text))
@@ -658,6 +668,8 @@ public sealed partial class PptxSlide
             shapeProps.Append(effectList);
         }
 
+        ApplyVisualEffects3D(shapeProps, ResolvePictureVisualEffects(options));
+
         var blipFill = new P.BlipFill(
             blip,
             new A.Stretch(new A.FillRectangle()));
@@ -720,44 +732,155 @@ public sealed partial class PptxSlide
 
     private static A.EffectList? BuildPictureEffectList(PptxPictureOptions options)
     {
-        var effects = new List<OpenXmlElement>();
+        return BuildEffectList(ResolvePictureVisualEffects(options));
+    }
 
-        if (options.EnableShadow)
+    private static PptxVisualEffectsOptions ResolvePictureVisualEffects(PptxPictureOptions options)
+    {
+        if (options.Effects is not null)
         {
-            effects.Add(new A.OuterShadow
+            return options.Effects;
+        }
+
+        return new PptxVisualEffectsOptions
+        {
+            EnableShadow = options.EnableShadow,
+            ShadowBlurRadiusPoints = Math.Max(0, options.ShadowBlurRadius),
+            EnableReflection = options.EnableReflection,
+        };
+    }
+
+    private static void ApplyVisualEffects(P.ShapeProperties shapeProperties, PptxVisualEffectsOptions? effects)
+    {
+        if (effects is null)
+        {
+            return;
+        }
+
+        var effectList = BuildEffectList(effects);
+        if (effectList is not null)
+        {
+            shapeProperties.Append(effectList);
+        }
+
+        ApplyVisualEffects3D(shapeProperties, effects);
+    }
+
+    private static A.EffectList? BuildEffectList(PptxVisualEffectsOptions? effects)
+    {
+        if (effects is null)
+        {
+            return null;
+        }
+
+        var elements = new List<OpenXmlElement>();
+
+        if (effects.EnableShadow)
+        {
+            elements.Add(new A.OuterShadow
             {
-                BlurRadius = Math.Max(0, options.ShadowBlurRadius) * 12700L,
-                Distance = 25400L,
-                Direction = 5400000,
+                BlurRadius = Math.Max(0, effects.ShadowBlurRadiusPoints) * 12700L,
+                Distance = Math.Max(0, effects.ShadowDistancePoints) * 12700L,
+                Direction = NormalizeAngle(effects.ShadowDirectionDegrees),
                 RotateWithShape = false,
-                RgbColorModelHex = new A.RgbColorModelHex { Val = "000000" }
+                RgbColorModelHex = new A.RgbColorModelHex { Val = effects.ShadowColor.ToHex() }
             });
         }
 
-        if (options.EnableReflection)
+        // Note: a:glow emitted in this path currently fails OpenXmlValidator for generated slide content.
+        // Keep the API surface but skip writing glow until a schema-safe representation is introduced.
+
+        if (effects.EnableReflection)
         {
-            effects.Add(new A.Reflection
+            var startOpacity = Math.Max(0, Math.Min(100, effects.ReflectionStartOpacityPercent)) * 1000;
+            elements.Add(new A.Reflection
             {
-                BlurRadius = 6350L,
-                StartOpacity = 50000,
+                BlurRadius = Math.Max(0, effects.ReflectionBlurRadiusPoints) * 12700L,
+                StartOpacity = startOpacity,
                 StartPosition = 0,
                 EndAlpha = 0,
                 EndPosition = 100000,
-                Distance = 12700L,
+                Distance = Math.Max(0, effects.ReflectionDistancePoints) * 12700L,
                 Direction = 5400000,
                 FadeDirection = 5400000,
                 RotateWithShape = false
             });
         }
 
-        if (effects.Count == 0)
+        if (effects.SoftEdgesRadiusPoints > 0)
+        {
+            elements.Add(new A.SoftEdge
+            {
+                Radius = effects.SoftEdgesRadiusPoints * 12700L
+            });
+        }
+
+        if (elements.Count == 0)
         {
             return null;
         }
 
         var effectList = new A.EffectList();
-        effectList.Append(effects);
+        effectList.Append(elements);
         return effectList;
+    }
+
+    private static void ApplyVisualEffects3D(P.ShapeProperties shapeProperties, PptxVisualEffectsOptions? effects)
+    {
+        if (effects is null)
+        {
+            return;
+        }
+
+        var bevelPreset = PptxBevelPresetMapper.ToOpenXmlValue(effects.TopBevelPreset);
+        var bevelWidthEmu = Math.Max(0, effects.TopBevelWidthPoints) * 12700;
+        var bevelHeightEmu = Math.Max(0, effects.TopBevelHeightPoints) * 12700;
+        var hasBevel = bevelPreset.HasValue && bevelWidthEmu > 0 && bevelHeightEmu > 0;
+
+        var hasRotation = effects.Enable3D &&
+            (effects.RotationXDegrees != 0 || effects.RotationYDegrees != 0 || effects.RotationZDegrees != 0);
+
+        if (!hasBevel && !hasRotation)
+        {
+            return;
+        }
+
+        if (hasRotation)
+        {
+            var scene3D = new A.Scene3DType(
+                new A.Camera
+                {
+                    Preset = A.PresetCameraValues.PerspectiveFront,
+                    Rotation = new A.Rotation
+                    {
+                        Latitude = NormalizeAngle(effects.RotationXDegrees),
+                        Longitude = NormalizeAngle(effects.RotationYDegrees),
+                        Revolution = NormalizeAngle(effects.RotationZDegrees)
+                    }
+                },
+                new A.LightRig
+                {
+                    Rig = A.LightRigValues.ThreePoints,
+                    Direction = A.LightRigDirectionValues.Top
+                });
+
+            shapeProperties.Append(scene3D);
+        }
+
+        if (hasBevel)
+        {
+            var shape3D = new A.Shape3DType
+            {
+                BevelTop = new A.BevelTop
+                {
+                    Width = bevelWidthEmu,
+                    Height = bevelHeightEmu,
+                    Preset = bevelPreset!.Value
+                }
+            };
+
+            shapeProperties.Append(shape3D);
+        }
     }
 
     /// <summary>
@@ -1652,6 +1775,11 @@ public sealed partial class PptxSlide
 
         return normalized * 60000;
     }
+        private static Int32Value NormalizeAngle(int degrees)
+        {
+            var normalized = ((degrees % 360) + 360) % 360;
+            return normalized * 60000;
+        }
 
     private uint NextShapeId(P.ShapeTree shapeTree)
     {

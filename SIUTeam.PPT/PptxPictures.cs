@@ -58,6 +58,12 @@ public sealed class PptxPictureOptions
     public bool EnableReflection { get; set; }
 
     /// <summary>
+    /// Advanced visual effects (glow, soft edges, bevel, 3D rotation).
+    /// Legacy shadow/reflection properties remain supported and are merged when this is null.
+    /// </summary>
+    public PptxVisualEffectsOptions? Effects { get; set; }
+
+    /// <summary>
     /// Brightness offset (-100 to 100).
     /// </summary>
     public int BrightnessOffset { get; set; }

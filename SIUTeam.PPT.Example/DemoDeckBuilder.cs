@@ -51,6 +51,7 @@ internal static class DemoDeckBuilder
             (PptxShapeType.RightArrow, Accent),
             (PptxShapeType.LeftRightArrow, Accent)
         });
+        AddPerCharacterFormattingSlide(ppt);
         AddRichTextAndTableSlide(ppt);
         AddChartSlide(ppt);
         AddPictureSlides(ppt);
@@ -283,6 +284,65 @@ internal static class DemoDeckBuilder
         slide.SetTransition(PptxTransitionType.Fade, 350);
     }
 
+    private static void AddPerCharacterFormattingSlide(PptxDocument ppt)
+    {
+        var slide = CreateSectionSlide(ppt, "Per-character Text Formatting", "Single textbox with mixed run-level styles.");
+
+        slide.AddTextBox(
+            PptxRect.FromPixels(80, 150, 900, 140),
+            new[]
+            {
+                new PptxParagraph
+                {
+                    Runs = new[]
+                    {
+                        new PptxTextRun("A") { Color = PptxColor.Red, FontFamily = "Aptos Display", FontSize = 4600 },
+                        new PptxTextRun("b") { Color = PptxColor.Black, Bold = true, FontFamily = "Aptos Display", FontSize = 4600 },
+                        new PptxTextRun("c") { Color = new PptxColor(128, 0, 128), Italic = true, FontFamily = "Aptos Display", FontSize = 4600 },
+                        new PptxTextRun("d") { Color = PptxColor.Black, Underline = true, FontFamily = "Aptos Display", FontSize = 4600 },
+                    },
+                    Alignment = PptxTextAlignment.Left
+                },
+                new PptxParagraph
+                {
+                    Runs = new[]
+                    {
+                        new PptxTextRun("A: red, b: black + bold, c: purple + italic, d: underline")
+                        {
+                            Color = new PptxColor(90, 98, 112),
+                            FontFamily = "Aptos",
+                            FontSize = 1600
+                        }
+                    }
+                }
+            },
+            new PptxTextBodyOptions
+            {
+                Anchor = PptxTextAnchor.Middle,
+                MarginLeft = 45720,
+                MarginTop = 22860,
+                MarginRight = 45720,
+                MarginBottom = 22860
+            },
+            "Per Character Text Demo",
+            effects: PptxVisualEffectsOptions.Max);
+
+        slide.AddRectangle(
+            PptxRect.FromPixels(80, 330, 340, 120),
+            new PptxColor(34, 92, 180),
+            PptxColor.White,
+            effects: PptxVisualEffectsOptions.Max);
+
+        slide.AddTextBox(
+            PptxRect.FromPixels(100, 360, 300, 60),
+            "MAX FX",
+            2400,
+            "Aptos Display",
+            PptxColor.White);
+
+        slide.SetTransition(PptxTransitionType.Fade, 350);
+    }
+
     private static void AddChartSlide(PptxDocument ppt)
     {
         var slide = CreateSectionSlide(ppt, "Charts", "Native PowerPoint chart parts with labels and axes.");
@@ -359,7 +419,8 @@ internal static class DemoDeckBuilder
                     TransparencyPercent = 25000,
                     EnableShadow = true,
                     AltText = "Base64 image demo",
-                    Description = "Inserted from Base64 with transparency and shadow"
+                    Description = "Inserted from Base64 with transparency and shadow",
+                    Effects = PptxVisualEffectsOptions.Max
                 })
             .AddImage(
                 PptxRect.FromPixels(420, 130, 280, 280),
