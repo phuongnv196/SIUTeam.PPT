@@ -200,7 +200,14 @@ public sealed partial class PptxSlide
             return false;
         }
 
-        var chartPart = (ChartPart)_slidePart.GetPartById(chartReference.Id!);
+        var chartPart = PptxPackageGuard.ResolveRequiredPartById<ChartPart>(
+            _slidePart,
+            chartReference.Id?.Value,
+            "SetChartTitle",
+            "SLIDE_CHART_RELATIONSHIP_ID_MISSING",
+            "SLIDE_CHART_PART_ID_INVALID",
+            targetName: chartName,
+            slideName: chartName);
         var chart = chartPart.ChartSpace?.GetFirstChild<DocumentFormat.OpenXml.Drawing.Charts.Chart>();
         if (chart is null)
         {

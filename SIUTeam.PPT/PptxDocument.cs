@@ -52,14 +52,33 @@ public sealed class PptxDocument : IDisposable
 
     public static PptxDocument Open(string filePath, bool isEditable = true)
     {
-        var document = PresentationDocument.Open(filePath, isEditable);
-        var presentationPart = document.PresentationPart ?? throw new InvalidOperationException("PresentationPart is missing.");
-        var slideMasterPart = presentationPart.SlideMasterParts.FirstOrDefault() ?? throw new InvalidOperationException("SlideMasterPart is missing.");
-        var slideLayoutPart = slideMasterPart.SlideLayoutParts.FirstOrDefault() ?? throw new InvalidOperationException("SlideLayoutPart is missing.");
+        PresentationDocument document;
+        try
+        {
+            document = PresentationDocument.Open(filePath, isEditable);
+        }
+        catch (Exception ex) when (ex is OpenXmlPackageException or IOException or UnauthorizedAccessException)
+        {
+            throw new PptxOperationException(
+                "Open",
+                "Failed to open the presentation package.",
+                detailCode: "PACKAGE_OPEN_FAILED",
+                targetName: filePath,
+                innerException: ex);
+        }
 
-        var ppt = new PptxDocument(document, presentationPart, slideMasterPart, slideLayoutPart);
-        ppt._nextSlideId = (presentationPart.Presentation?.SlideIdList?.Elements<P.SlideId>().Select(x => x.Id?.Value ?? 255U).DefaultIfEmpty(255U).Max() ?? 255U) + 1U;
-        return ppt;
+        try
+        {
+            var validated = PptxPackageGuard.ValidateForOpen(document, filePath);
+            var ppt = new PptxDocument(document, validated.PresentationPart, validated.SlideMasterPart, validated.SlideLayoutPart);
+            ppt._nextSlideId = (validated.PresentationPart.Presentation?.SlideIdList?.Elements<P.SlideId>().Select(x => x.Id?.Value ?? 255U).DefaultIfEmpty(255U).Max() ?? 255U) + 1U;
+            return ppt;
+        }
+        catch
+        {
+            document.Dispose();
+            throw;
+        }
     }
 
     public static PptxDocument CreateFromTemplate(string templatePath, string outputPath, bool overwrite = true)
@@ -235,7 +254,7 @@ public sealed class PptxDocument : IDisposable
         }
 
         var slideId = slideIds[index];
-        var slidePart = (SlidePart)_presentationPart.GetPartById(slideId.RelationshipId!);
+        var slidePart = ResolveSlidePart(slideId.RelationshipId?.Value, "DeleteSlide");
         Presentation.SlideIdList!.RemoveChild(slideId);
         _presentationPart.DeletePart(slidePart);
         Presentation.Save();
@@ -286,7 +305,7 @@ public sealed class PptxDocument : IDisposable
         }
 
         var sourceSlideId = slideIds[index];
-        var sourceSlidePart = (SlidePart)_presentationPart.GetPartById(sourceSlideId.RelationshipId!);
+        var sourceSlidePart = ResolveSlidePart(sourceSlideId.RelationshipId?.Value, "DuplicateSlide");
         var newSlidePart = _presentationPart.AddNewPart<SlidePart>();
         newSlidePart.Slide = (P.Slide)sourceSlidePart.Slide!.CloneNode(true);
 
@@ -372,8 +391,18 @@ public sealed class PptxDocument : IDisposable
     private List<SlidePart> GetOrderedSlideParts()
     {
         return GetSlideIdElements()
-            .Select(x => (SlidePart)_presentationPart.GetPartById(x.RelationshipId!))
+            .Select(x => ResolveSlidePart(x.RelationshipId?.Value, "GetSlides"))
             .ToList();
+    }
+
+    private SlidePart ResolveSlidePart(string? relationshipId, string operation)
+    {
+        return PptxPackageGuard.ResolveRequiredPartById<SlidePart>(
+            _presentationPart,
+            relationshipId,
+            operation,
+            "PRESENTATION_SLIDE_RELATIONSHIP_ID_MISSING",
+            "PRESENTATION_SLIDE_PART_ID_INVALID");
     }
 
     private List<P.SlideId> GetSlideIdElements()

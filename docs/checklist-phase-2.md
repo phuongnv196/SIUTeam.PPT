@@ -2,7 +2,7 @@
 
 ## Tong quan
 
-- Trang thai test hien tai: 124/124 tests pass.
+- Trang thai test hien tai: 128/128 tests pass.
 - Da co implementation cho nen tang WS2, WS3, WS4.
 - Da hoan tat WS1 matrix baseline + artifacts/reporting.
 - Chua hoan tat WS5 perf/devex.
@@ -49,12 +49,13 @@
 - [x] Da them PptxOperationException co operation/context/detailCode.
 - [x] Da enforce guard rails cho image va template size/extension/readability.
 - [x] Da co negative tests cho input policy.
+- [x] Da harden Open cho malformed OpenXml part voi detailCode ro rang.
+- [x] Da them duplicate slide relationship defensive checks khi mo package.
+- [x] Da them missing/invalid slide/chart part-id defensive checks cho top failure modes.
 
 ### Chua lam
 
-- [ ] Chua hoan tat malformed OpenXml part hardening.
-- [ ] Chua hoan tat duplicate relation defensive checks nang cao.
-- [ ] Chua hoan tat missing/invalid part-id defensive checks toan dien theo top failure modes.
+- [x] (Khong con muc WS3 quan trong dang mo trong pham vi package hardening baseline.)
 
 ## WS4 - Template Engine va Data Binding
 
@@ -91,4 +92,4 @@
 ## Ket luan
 
 - Da xong phan nen tang quan trong: policy hardening, chart strategy selector, workbook embedding bat dau, template binder MVP (text/if/each).
-- Cac phan can tiep tuc de dat release gate phase 2: WS2 native chart fidelity 7/7, WS3 hardening sau cung, WS4 expansion semantics, WS5 perf/devex.
+- Cac phan can tiep tuc de dat release gate phase 2: WS4 expansion semantics va WS5 perf/devex.

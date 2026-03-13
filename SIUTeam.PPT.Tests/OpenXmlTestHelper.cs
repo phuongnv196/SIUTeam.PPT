@@ -57,6 +57,39 @@ internal static partial class OpenXmlTestHelper
         return reader.ReadToEnd();
     }
 
+    public static void ReplacePackageEntryText(string packagePath, string entryName, string content)
+    {
+        using var archive = ZipFile.Open(packagePath, ZipArchiveMode.Update);
+        var existing = archive.GetEntry(entryName);
+        Assert.NotNull(existing);
+
+        existing!.Delete();
+        var replacement = archive.CreateEntry(entryName);
+        using var stream = replacement.Open();
+        using var writer = new StreamWriter(stream);
+        writer.Write(content);
+    }
+
+    public static void UpdatePackageEntryXml(string packagePath, string entryName, Action<XDocument> update)
+    {
+        using var archive = ZipFile.Open(packagePath, ZipArchiveMode.Update);
+        var existing = archive.GetEntry(entryName);
+        Assert.NotNull(existing);
+
+        XDocument document;
+        using (var stream = existing!.Open())
+        {
+            document = XDocument.Load(stream, LoadOptions.PreserveWhitespace);
+        }
+
+        update(document);
+
+        existing.Delete();
+        var replacement = archive.CreateEntry(entryName);
+        using var output = replacement.Open();
+        document.Save(output, SaveOptions.DisableFormatting);
+    }
+
     public static string GetTestsProjectRoot()
     {
         var current = new DirectoryInfo(AppContext.BaseDirectory);
