@@ -2,12 +2,12 @@
 
 ## Go/No-Go
 
-- [ ] Full test suite xanh.
-- [ ] Example deck generate thanh cong va validator = 0.
-- [ ] Golden snapshots da duoc review.
+- [ ] Full test suite is green.
+- [ ] Example deck is generated successfully and validator errors = 0.
+- [ ] Golden snapshots have been reviewed.
 - [ ] Package validity tests pass.
-- [ ] Cac sample picture/chart/text/table/animation chay dung.
-- [ ] Khong con issue P0/P1 cho v1 release.
+- [ ] Picture/chart/text/table/animation samples behave correctly.
+- [ ] No open P0/P1 issues for the v1 release.
 
 ## Validation Commands
 
@@ -19,19 +19,19 @@ dotnet run --project .\SIUTeam.PPT.Example\SIUTeam.PPT.Example.csproj
 ## Manual Review
 
 - Verify picture input modes: path, base64, byte[], stream.
-- Verify open/edit/save existing deck khong vo file.
-- Verify representative charts mo duoc trong PowerPoint.
-- Verify line/connector va arrow head rendering.
-- Verify text rich runs va table merge/split.
-- Verify animation timing va trigger semantics.
+- Verify open/edit/save on existing decks without corruption.
+- Verify representative charts open correctly in PowerPoint.
+- Verify line/connector rendering and arrow heads.
+- Verify rich text runs and table merge/split behavior.
+- Verify animation timing and trigger semantics.
 - Verify theme/layout/master/template import workflow.
 
 ## Release Artifacts
 
 - Example deck output.
 - Golden snapshot baselines.
-- Package validation ket qua test.
+- Package validation test results.
 
-## Ket luan
+## Conclusion
 
-- [ ] Phase 1 san sang cut release.
+- [ ] Phase 1 is ready for release cut.

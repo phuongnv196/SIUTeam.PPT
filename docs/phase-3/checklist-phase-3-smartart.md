@@ -1,108 +1,108 @@
-# Checklist Phase 3 - SmartArt va Convert to SmartArt
+# Phase 3 Checklist - SmartArt and Convert to SmartArt
 
-## Tong quan
+## Overview
 
-- [ ] Da chot ro production path: shape-based SmartArt la deliverable chinh.
-- [ ] Da chot viability gate cho native SmartArt R&D.
-- [ ] Da chot layout scope uu tien: List/Process, Hierarchy/Org chart, Cycle, Relationship/Matrix/Pyramid.
+- [ ] Production path is finalized: shape-based SmartArt is the primary deliverable.
+- [ ] Viability gate for native SmartArt R&D is finalized.
+- [ ] Priority layout scope is finalized: List/Process, Hierarchy/Org chart, Cycle, Relationship/Matrix/Pyramid.
 
-## WS1 - Domain Model va API Surface
+## WS1 - Domain Model and API Surface
 
-### Da lam
+### Completed
 
-- [ ] Da co `PptxSmartArtLayoutType`.
-- [ ] Da co `PptxSmartArtDefinition`, `PptxSmartArtNode`, `PptxSmartArtEdge`.
-- [ ] Da co `PptxSmartArtOptions`.
-- [ ] Da co API `AddSmartArt(...)`.
-- [ ] Da co API `ConvertShapesToSmartArt(...)`.
-- [ ] Da co explicit mode + auto-detect mode.
+- [ ] `PptxSmartArtLayoutType` exists.
+- [ ] `PptxSmartArtDefinition`, `PptxSmartArtNode`, `PptxSmartArtEdge` exist.
+- [ ] `PptxSmartArtOptions` exists.
+- [ ] `AddSmartArt(...)` API exists.
+- [ ] `ConvertShapesToSmartArt(...)` API exists.
+- [ ] Explicit mode + auto-detect mode exist.
 
-### Chua lam
+### Pending
 
-- [ ] Chua co baseline implementation WS1.
+- [ ] WS1 baseline implementation is not complete yet.
 
 ## WS2 - Shape-based Layout Engine
 
-### Da lam
+### Completed
 
-- [ ] Da co layout engine cho List/Process.
-- [ ] Da co layout engine cho Hierarchy/Org chart.
-- [ ] Da co layout engine cho Cycle.
-- [ ] Da co layout engine cho Relationship/Matrix/Pyramid baseline.
-- [ ] Da co connector routing/spacing rules on dinh.
-- [ ] Da co style presets cho node/connectors.
+- [ ] Layout engine for List/Process exists.
+- [ ] Layout engine for Hierarchy/Org chart exists.
+- [ ] Layout engine for Cycle exists.
+- [ ] Baseline layout engine for Relationship/Matrix/Pyramid exists.
+- [ ] Stable connector routing/spacing rules exist.
+- [ ] Style presets for nodes/connectors exist.
 
-### Chua lam
+### Pending
 
-- [ ] Chua co baseline implementation WS2.
+- [ ] WS2 baseline implementation is not complete yet.
 
 ## WS3 - Convert Existing Shapes to SmartArt
 
-### Da lam
+### Completed
 
-- [ ] Da detect linear flow tu existing shapes.
-- [ ] Da detect hierarchy tu parent-child topology.
-- [ ] Da detect cycle/matrix o muc baseline.
-- [ ] Da co fallback ro rang cho pattern mo ho.
-- [ ] Da co warning/error codes cho convert khong thanh cong.
+- [ ] Linear flow detection from existing shapes exists.
+- [ ] Hierarchy detection from parent-child topology exists.
+- [ ] Baseline cycle/matrix detection exists.
+- [ ] Clear fallback behavior exists for ambiguous patterns.
+- [ ] Warning/error codes exist for conversion failures.
 
-### Chua lam
+### Pending
 
-- [ ] Chua co baseline implementation WS3.
+- [ ] WS3 baseline implementation is not complete yet.
 
-## WS4 - Data Binding va Template Integration
+## WS4 - Data Binding and Template Integration
 
-### Da lam
+### Completed
 
-- [ ] Da co helper tao process/list tu collection.
-- [ ] Da co helper tao org chart tu tree/parent-child source.
-- [ ] Da co examples tao SmartArt tu data.
-- [ ] Da co danh gia reuse cua template binder cho SmartArt workflows.
+- [ ] Helper to create process/list from collections exists.
+- [ ] Helper to create org chart from tree/parent-child source exists.
+- [ ] Examples for SmartArt creation from data exist.
+- [ ] Reuse analysis of template binder for SmartArt workflows exists.
 
-### Chua lam
+### Pending
 
-- [ ] Chua co baseline implementation WS4.
+- [ ] WS4 baseline implementation is not complete yet.
 
 ## WS5 - Native SmartArt R&D
 
-### Da lam
+### Completed
 
-- [ ] Da reverse-engineer file PowerPoint SmartArt mau.
-- [ ] Da document part graph, URN, rels, layout/style/color references.
-- [ ] Da co prototype native diagram parts cho it nhat 1 layout list/process.
-- [ ] Da co prototype native diagram parts cho it nhat 1 layout hierarchy.
-- [ ] Da co roundtrip verification tren PowerPoint Desktop.
-- [ ] Da co viability memo: ship trong phase 3 hoac day sang phase 4.
+- [ ] Sample PowerPoint SmartArt files were reverse-engineered.
+- [ ] Part graph, URN, relationships, and layout/style/color references were documented.
+- [ ] Native diagram-part prototype exists for at least one list/process layout.
+- [ ] Native diagram-part prototype exists for at least one hierarchy layout.
+- [ ] Roundtrip verification on PowerPoint Desktop exists.
+- [ ] Viability memo exists: ship in Phase 3 or move to Phase 4.
 
-### Chua lam
+### Pending
 
-- [ ] Chua co baseline implementation WS5.
+- [ ] WS5 baseline implementation is not complete yet.
 
-## WS6 - Testing, Perf, Interop, Docs
+## WS6 - Testing, Performance, Interop, Docs
 
-### Da lam
+### Completed
 
-- [ ] Da co tests cho tung layout family.
-- [ ] Da co tests cho convert scenarios.
-- [ ] Da co snapshot/golden files cho SmartArt output.
-- [ ] Da co benchmark cho 50-node hierarchy va 100-node process.
-- [ ] Da co interop artifacts/manual checklist cho SmartArt.
-- [ ] Da co cookbook/migration notes/release checklist cho phase 3.
+- [ ] Tests exist for each layout family.
+- [ ] Tests exist for conversion scenarios.
+- [ ] Snapshot/golden files for SmartArt output exist.
+- [ ] Benchmarks exist for 50-node hierarchy and 100-node process.
+- [ ] Interop artifacts/manual checklist for SmartArt exist.
+- [ ] Cookbook/migration notes/release checklist for Phase 3 exist.
 
-### Chua lam
+### Pending
 
-- [ ] Chua co baseline implementation WS6.
+- [ ] WS6 baseline implementation is not complete yet.
 
 ## Release Gate
 
-- [ ] Full test suite xanh.
-- [ ] Example deck validate 0 loi.
-- [ ] SmartArt sample deck review OK tren PowerPoint Desktop.
-- [ ] Interop notes cho Web/Mac da duoc cap nhat.
-- [ ] Perf regression nam trong budget.
-- [ ] Native SmartArt co decision ro rang, khong mo ho scope.
+- [ ] Full test suite is green.
+- [ ] Example deck validates with 0 errors.
+- [ ] SmartArt sample deck review is OK on PowerPoint Desktop.
+- [ ] Interop notes for Web/Mac are updated.
+- [ ] Performance regression remains within budget.
+- [ ] Native SmartArt has a clear decision with no ambiguous scope.
 
-## Ket luan
+## Conclusion
 
-- [ ] Chua dat phase 3 release gate.
-- [ ] Muc tieu la ship duoc SmartArt shape-based co create + convert, dong thoi co decision kha thi cho native SmartArt.
+- [ ] Phase 3 release gate is not met yet.
+- [ ] Target outcome: ship shape-based SmartArt with create + convert, plus a clear feasibility decision for native SmartArt.

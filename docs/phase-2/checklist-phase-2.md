@@ -1,72 +1,72 @@
-# Checklist Phase 2 (cap nhat 2026-03-14)
+# Phase 2 Checklist (updated 2026-03-14)
 
-## Tong quan
+## Overview
 
-- Trang thai test hien tai: 135/135 tests pass.
-- Da co implementation cho nen tang WS2, WS3, WS4.
-- Da hoan tat WS1 matrix baseline + artifacts/reporting.
-- Da hoan tat WS5 perf/devex baseline.
+- Current test status: 135/135 tests pass.
+- WS2, WS3, and WS4 foundations are implemented.
+- WS1 matrix baseline + artifacts/reporting are completed.
+- WS5 perf/devex baseline is completed.
 
 ## WS1 - Interop Matrix (Desktop/Web/Mac)
 
-- [x] Co baseline interop smoke test cho 3 profile (desktop-windows, powerpoint-web, macos).
-- [x] Co package/schema assertions tren cac scenario baseline.
-- [x] Da co bo 10 scenario/profile theo matrix day du.
-- [x] Da co InteropScenarioCatalog data-driven.
-- [x] Da co InteropReportWriter xuat markdown/json artifact.
-- [x] Da co InteropReportWriter xuat artifact vao path co dinh trong repo (Artifacts/Interop/Latest).
-- [x] Da co InteropManualChecklist.md hoan chinh theo release gate.
-- [x] Da co aggregate pass-rate gate >= 95% theo tung environment trong matrix test.
-- [x] (Khong con muc WS1 quan trong dang mo trong pham vi matrix baseline.)
+- [x] Baseline interop smoke tests exist for 3 profiles (desktop-windows, powerpoint-web, macos).
+- [x] Package/schema assertions exist for baseline scenarios.
+- [x] A full set of 10 scenarios per profile exists.
+- [x] Data-driven InteropScenarioCatalog exists.
+- [x] InteropReportWriter outputs markdown/json artifacts.
+- [x] InteropReportWriter writes artifacts to a fixed path in repo (Artifacts/Interop/Latest).
+- [x] InteropManualChecklist.md is complete for release gate.
+- [x] Aggregate pass-rate gate >= 95% exists per matrix environment.
+- [x] (No critical WS1 items remain open within the matrix baseline scope.)
 
 ## WS2 - Chart Native Fidelity
 
-- [x] Da them RenderStrategy (Auto, NativePreferred, FallbackOnly).
-- [x] Da co chart native/fallback selector thuc su theo strategy.
-- [x] Da co loi ro rang khi NativePreferred gap chart khong co native path (CHART_NO_NATIVE_RENDERER).
-- [x] Da bat dau ChartWorkbookEmbedder (EmbeddedPackagePart + externalData).
-- [x] Da co test cho render strategy va workbook embedding.
-- [x] Da dat 7/7 chart type uu tien co native extension path theo NativePreferred.
-- [x] Da bind chart references toi workbook ranges theo model native day du.
-- [x] Da co baseline snapshot/validator tests cho toan bo nhom chart extension native.
-- [x] (Khong con muc WS2 quan trong dang mo trong pham vi native fidelity baseline.)
+- [x] RenderStrategy was added (Auto, NativePreferred, FallbackOnly).
+- [x] Native/fallback chart selector is implemented by strategy.
+- [x] Clear error exists when NativePreferred hits unsupported native path (CHART_NO_NATIVE_RENDERER).
+- [x] ChartWorkbookEmbedder was introduced (EmbeddedPackagePart + externalData).
+- [x] Tests exist for render strategy and workbook embedding.
+- [x] 7/7 priority chart types have native extension paths under NativePreferred.
+- [x] Chart references are bound to workbook ranges in the native model.
+- [x] Baseline snapshot/validator tests exist for native chart extension group.
+- [x] (No critical WS2 items remain open within native-fidelity baseline scope.)
 
-## WS3 - Reliability va Security Hardening
+## WS3 - Reliability and Security Hardening
 
-- [x] Da them PptxInputPolicy va PptxRuntimeOptions.
-- [x] Da them PptxOperationException co operation/context/detailCode.
-- [x] Da enforce guard rails cho image va template size/extension/readability.
-- [x] Da co negative tests cho input policy.
-- [x] Da harden Open cho malformed OpenXml part voi detailCode ro rang.
-- [x] Da them duplicate slide relationship defensive checks khi mo package.
-- [x] Da them missing/invalid slide/chart part-id defensive checks cho top failure modes.
-- [x] (Khong con muc WS3 quan trong dang mo trong pham vi package hardening baseline.)
+- [x] PptxInputPolicy and PptxRuntimeOptions were added.
+- [x] PptxOperationException includes operation/context/detailCode.
+- [x] Guard rails enforce image/template size, extension, and readability constraints.
+- [x] Negative tests exist for input policy.
+- [x] Open path is hardened for malformed OpenXml parts with clear detail codes.
+- [x] Defensive checks for duplicate slide relationships were added.
+- [x] Defensive checks for missing/invalid slide/chart part IDs were added for top failure modes.
+- [x] (No critical WS3 items remain open within package-hardening baseline scope.)
 
-## WS4 - Template Engine va Data Binding
+## WS4 - Template Engine and Data Binding
 
-- [x] Da co API BindTemplate(data, options).
-- [x] Da co StrictMode + RemoveUnresolvedPlaceholders.
-- [x] Da support text placeholder {{key}} va dotted path (vd: {{customer.name}}).
-- [x] Da support conditional block {{#if ...}} ... {{/if}} trong text node.
-- [x] Da support repeat block {{#each ...}} ... {{/each}} trong text node.
-- [x] Da support {{this}} cho primitive item trong #each.
-- [x] Da co tests cho nested object/dictionary, strict/non-strict, if/each.
-- [x] Da support placeholder va block token split qua nhieu DrawingML runs trong cung paragraph.
-- [x] Da support repeat slide duplication qua marker {{#each ...}}{{/each}} o slide template.
-- [x] Da support shape expansion va table-row expansion cho #each theo output layout semantics.
-- [x] Da thay regex MVP bang parser/token-graph co nesting cho template binder.
-- [x] (Khong con muc WS4 quan trong dang mo trong pham vi template expansion baseline.)
+- [x] BindTemplate(data, options) API exists.
+- [x] StrictMode + RemoveUnresolvedPlaceholders exist.
+- [x] Text placeholders support `{{key}}` and dotted paths (for example `{{customer.name}}`).
+- [x] Conditional block `{{#if ...}}...{{/if}}` is supported in text nodes.
+- [x] Repeat block `{{#each ...}}...{{/each}}` is supported in text nodes.
+- [x] `{{this}}` is supported for primitive items in #each.
+- [x] Tests exist for nested object/dictionary, strict/non-strict, and if/each behaviors.
+- [x] Placeholder and block tokens split across multiple DrawingML runs in one paragraph are supported.
+- [x] Slide repetition via `{{#each ...}}{{/each}}` marker on template slide is supported.
+- [x] Shape expansion and table-row expansion for #each output semantics are supported.
+- [x] Regex MVP was replaced by a nesting-capable parser/token-graph binder.
+- [x] (No critical WS4 items remain open within template-expansion baseline scope.)
 
 ## WS5 - Performance, Tooling, Docs
 
-- [x] Da tao project SIUTeam.PPT.Benchmarks (BenchmarkDotNet) va add vao solution.
-- [x] Da co benchmark scenarios cho small deck, medium deck, large deck, chart-heavy, image-heavy, edit-existing.
-- [x] Da co baseline metrics commit cho cac scenario lon tai Artifacts/Benchmarks/Baseline.
-- [x] Da co perf regression gate >10% cho local script va CI workflow.
-- [x] Da hoan tat cookbook, migration notes, release checklist phase 2.
-- [x] (Khong con muc WS5 quan trong dang mo trong pham vi perf/devex baseline.)
+- [x] SIUTeam.PPT.Benchmarks project (BenchmarkDotNet) was created and added to solution.
+- [x] Benchmark scenarios exist for small/medium/large deck, chart-heavy, image-heavy, and edit-existing.
+- [x] Baseline metrics for large scenarios are committed in Artifacts/Benchmarks/Baseline.
+- [x] Perf regression gate >10% exists for local script and CI workflow.
+- [x] Phase 2 cookbook, migration notes, and release checklist are complete.
+- [x] (No critical WS5 items remain open within perf/devex baseline scope.)
 
-## Ket luan
+## Conclusion
 
-- Da dong baseline cho WS1, WS2, WS3 va WS4; template engine da co parser/token-graph, slide repeat, shape expansion, table-row expansion.
-- Da dong baseline cho WS5 voi benchmark artifacts, regression gate >10%, va bo tai lieu release/cookbook/migration.
+- Baseline is closed for WS1, WS2, WS3, and WS4; template engine includes parser/token-graph, slide repeat, shape expansion, and table-row expansion.
+- Baseline is closed for WS5 with benchmark artifacts, >10% regression gate, and complete release/cookbook/migration docs.

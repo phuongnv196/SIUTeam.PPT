@@ -1,79 +1,79 @@
-# SIUTeam.PPT Phase 2 Plan (Vuot Chuan)
+# SIUTeam.PPT Phase 2 Plan (Beyond Baseline)
 
-## 1) Muc tieu Phase 2
+## 1) Phase 2 Goals
 
-Muc tieu cua phase 2 la nang SIUTeam.PPT tu "v1 production-ready" len "enterprise-grade PowerPoint SDK" voi cac tru cot:
+Phase 2 upgrades SIUTeam.PPT from "v1 production-ready" to an "enterprise-grade PowerPoint SDK" across these pillars:
 
-- Native fidelity cao hon voi cac chart Office moi.
-- Interop on dinh tren 3 moi truong PowerPoint: Desktop Windows, PowerPoint Web, PowerPoint Mac.
-- Reliability va security hardening cho input/output va edge cases.
-- Template engine/data binding de tao deck theo data model lon.
-- Performance + DevEx gates de ngan regression truoc release.
+- Higher native fidelity for modern Office chart families.
+- Stable interoperability across three PowerPoint environments: Desktop Windows, PowerPoint Web, and PowerPoint Mac.
+- Reliability and security hardening for input/output and edge cases.
+- Template engine and data binding for large data-driven deck generation.
+- Performance and developer-experience gates that block regressions before release.
 
-## Baseline Assessment (8 noi dung can dat chuan)
+## Baseline Assessment (8 key areas)
 
 1. Core document lifecycle
-- Trang thai: Dat chuan v1.
-- Co: Create, Open, CreateFromTemplate, AddSlide, AddSlide theo layout, Delete/Move/Duplicate slide.
-- Bang chung: SIUTeam.PPT/SIUTeam.PPT/PptxDocument.cs.
-- Nhan xet chuan: API du de build va chinh sua deck nhieu slide on dinh.
+- Status: v1 baseline achieved.
+- Includes: Create, Open, CreateFromTemplate, AddSlide, AddSlide by layout, Delete/Move/Duplicate slide.
+- Evidence: SIUTeam.PPT/SIUTeam.PPT/PptxDocument.cs.
+- Assessment: APIs are sufficient for stable multi-slide generation and editing.
 
-2. Noi dung slide co ban (text, table, image, shape, background, transition)
-- Trang thai: Dat chuan v1 manh.
-- Co: rich text, table merge/split, add/replace image nhieu input, gradient/image background, transition.
-- Bang chung: SIUTeam.PPT/SIUTeam.PPT/PptxSlide.cs.
-- Nhan xet chuan: Du cho deck bao cao/sales/training tieu chuan.
+2. Core slide content (text, table, image, shape, background, transition)
+- Status: strong v1 baseline.
+- Includes: rich text, table merge/split, add/replace image from multiple inputs, gradient/image background, transition.
+- Evidence: SIUTeam.PPT/SIUTeam.PPT/PptxSlide.cs.
+- Assessment: sufficient for standard report/sales/training decks.
 
 3. Charts
-- Trang thai: Dat ve do phu API, chua dat full-native fidelity.
-- Co: enum va builder cho nhieu chart family, ke ca Map/Treemap/Sunburst/Histogram/BoxWhisker/Waterfall/Funnel/Stock.
-- Gioi han: chart Office moi hien van fallback logic thay vi chartEx native.
-- Bang chung: SIUTeam.PPT/SIUTeam.PPT/PptxCharts.cs.
-- Nhan xet chuan: Chay duoc, nhung chua phai muc tuong thich native cao nhat.
+- Status: broad API coverage, not yet full native fidelity.
+- Includes: enums and builders for many chart families, including Map/Treemap/Sunburst/Histogram/BoxWhisker/Waterfall/Funnel/Stock.
+- Limitation: modern Office charts still used fallback logic rather than full native chartEx in early baseline.
+- Evidence: SIUTeam.PPT/SIUTeam.PPT/PptxCharts.cs.
+- Assessment: functional but below top-tier native compatibility.
 
 4. Animation
-- Trang thai: Dat v1 nang cao.
-- Co: add/update/remove/reorder, trigger type phong phu, text animation, repeat/auto-reverse/rewind.
-- Bang chung: SIUTeam.PPT/SIUTeam.PPT/PptxAnimations.cs.
-- Nhan xet chuan: Du manh cho use case thuc te pho bien.
+- Status: advanced v1 baseline.
+- Includes: add/update/remove/reorder, broad trigger types, text animation, repeat/auto-reverse/rewind.
+- Evidence: SIUTeam.PPT/SIUTeam.PPT/PptxAnimations.cs.
+- Assessment: strong for common real-world use cases.
 
 5. Theme, layout, master, template
-- Trang thai: Dat v1 tot.
-- Co: ApplyTheme, AddSlideLayout, GetLayoutNames, GetThemeName, CreateFromTemplate.
-- Bang chung: SIUTeam.PPT/SIUTeam.PPT/PptxDocument.cs.
-- Nhan xet chuan: Du cho quan ly branding/layout reusable.
+- Status: good v1 baseline.
+- Includes: ApplyTheme, AddSlideLayout, GetLayoutNames, GetThemeName, CreateFromTemplate.
+- Evidence: SIUTeam.PPT/SIUTeam.PPT/PptxDocument.cs.
+- Assessment: sufficient for reusable branding and layout workflows.
 
-6. Test quality va on dinh package
-- Trang thai: Dat tot.
-- Co: OpenXmlValidator, golden-file tests, package validity tests, interop baseline tests cho 3 profile.
-- Bang chung: SIUTeam.PPT/SIUTeam.PPT.Tests/OpenXmlTestHelper.cs; SIUTeam.PPT/SIUTeam.PPT.Tests/PackageValidityTests.cs; SIUTeam.PPT/SIUTeam.PPT.Tests/GoldenFileTests.cs; SIUTeam.PPT/SIUTeam.PPT.Tests/InteropCompatibilityTests.cs.
-- Nhan xet chuan: Pipeline regression noi bo kha vung.
+6. Test quality and package stability
+- Status: strong.
+- Includes: OpenXmlValidator checks, golden-file tests, package validity tests, and 3-profile interop baseline tests.
+- Evidence: SIUTeam.PPT/SIUTeam.PPT.Tests/OpenXmlTestHelper.cs; SIUTeam.PPT/SIUTeam.PPT.Tests/PackageValidityTests.cs; SIUTeam.PPT/SIUTeam.PPT.Tests/GoldenFileTests.cs; SIUTeam.PPT/SIUTeam.PPT.Tests/InteropCompatibilityTests.cs.
+- Assessment: internal regression pipeline is solid.
 
-7. Interop thuc te da nen tang
-- Trang thai: Dat muc baseline, chua dat chung nhan production interop day du.
-- Co: test profile desktop-web-mac o muc package/schema assertions.
-- Thieu: test mo/render/roundtrip tu dong tren app thuc te cua 3 moi truong.
-- Bang chung: SIUTeam.PPT/SIUTeam.PPT.Tests/InteropCompatibilityTests.cs.
-- Nhan xet chuan: Chua du de goi la full interop certification.
+7. Real-world interop maturity
+- Status: baseline achieved, not full production certification.
+- Includes: desktop/web/mac profile tests at package/schema assertion level.
+- Missing: automated open/render/roundtrip checks in real applications across all three environments.
+- Evidence: SIUTeam.PPT/SIUTeam.PPT.Tests/InteropCompatibilityTests.cs.
+- Assessment: not enough yet for full interop certification.
 
-8. Kha nang "day du nhat" theo nghia full PowerPoint SDK
-- Trang thai: Chua dat.
-- Cac nhom thieu: chart native extensions, security hardening, template engine, perf/devex.
-- Bang chung: cac workstream WS2, WS3, WS4, WS5 trong file plan nay.
-- Nhan xet chuan: Dung huong, nhung chua xong cac hang muc cap enterprise.
+8. "Most complete" capability level for a full PowerPoint SDK
+- Status: not achieved yet at start of Phase 2.
+- Missing groups: chart native extensions, security hardening, template engine, perf/devex.
+- Evidence: WS2, WS3, WS4, WS5 in this plan.
+- Assessment: direction is correct, but enterprise-level items needed completion.
 
-## 2) Dinh nghia "Vuot Chuan"
+## 2) Definition of "Beyond Baseline"
 
-San pham dat "vuot chuan" khi dong thoi dat tat ca dieu kien:
+The product reaches "beyond baseline" only when all conditions below are met:
 
 1. Functional parity target dat >= 90% tren danh muc feature uu tien P2.
 2. Interop pass rate >= 95% tren bo test matrix (Desktop/Web/Mac).
 3. OpenXmlValidator pass 100% tren test scenarios chinh.
-4. Golden/snapshot regressions: 0 mismatch khong giai thich duoc.
-5. Khong co issue P0/P1 mo truoc khi cut release phase 2.
-6. Hieu nang khong giam > 10% so voi baseline da chot.
+4. Golden/snapshot regressions: 0 unexplained mismatches.
+5. No open P0/P1 issues before cutting the Phase 2 release.
+6. Performance does not degrade by more than 10% versus approved baseline.
 
-## 3) Scope va Non-goals
+## 3) Scope and Non-goals
 
 ### In scope
 
@@ -84,226 +84,226 @@ San pham dat "vuot chuan" khi dong thoi dat tat ca dieu kien:
 - Template binding API (placeholder key, repeat, conditional).
 - Benchmark/perf gate + docs/cookbook cap nhat.
 
-### Non-goals trong phase 2
+### Non-goals in Phase 2
 
 - Full parity voi tat ca hieu ung PowerPoint desktop nang cao (morph phuc tap, media timeline chi tiet).
 - GUI authoring tool.
 - Cross-format export ngoai PPTX (PDF, video) trong core library.
 
-## 4) Workstreams chi tiet
+## 4) Detailed Workstreams
 
 ## WS1 - Interop Matrix (Desktop/Web/Mac)
 
 ### Deliverables
 
-- Interop test profile auto cho 3 moi truong.
-- Interop checklist manual co ket qua pass/fail theo tung profile.
-- Interop report moi release candidate.
+- Automated interop test profiles for three environments.
+- Manual interop checklist with pass/fail results per profile.
+- Interop report for each release candidate.
 
 ### Tasks
 
-1. Chuan hoa danh sach feature bat buoc interop (text, shape, image, table, chart, theme/layout, animation co ban).
-2. Mo rong tests package-level (phan da co) thanh matrix scenarios theo profile.
-3. Them script tao artifacts interop de review thu cong tren 3 moi truong.
-4. Tao bang compatibility matrix trong docs.
+1. Standardize required interop feature lists (text, shape, image, table, chart, theme/layout, basic animation).
+2. Extend package-level tests into profile-based matrix scenarios.
+3. Add scripts that generate interop artifacts for manual review across all environments.
+4. Publish a compatibility matrix in docs.
 
 ### Acceptance criteria
 
-- Co it nhat 10 scenario interop/chay profile (3 profile).
-- Moi profile co ket qua pass >= 95%.
-- Co file bao cao release gate: pass/fail + known limitations.
+- At least 10 interop scenarios per profile (3 profiles).
+- Each profile reaches >= 95% pass rate.
+- A release-gate report exists with pass/fail and known limitations.
 
 ## WS2 - Chart Native Fidelity
 
 ### Deliverables
 
-- XML chart extension cho cac chart Office moi (chartEx where applicable).
-- Embedded workbook part cho chart data.
-- Regression tests va baseline snapshots chart extensions.
+- XML chart extensions for modern Office charts (chartEx where applicable).
+- Embedded workbook part for chart data.
+- Regression tests and baseline snapshots for chart extensions.
 
 ### Tasks
 
-1. Tach chart builder hien tai thanh abstraction: native chart + fallback chart.
-2. Implement chart extension cho 7 chart type uu tien.
-3. Them workbook embedding (sheet + named range + relation mapping).
-4. Them validator + snapshot tests cho extension XML va relation graph.
+1. Refactor existing chart builder into abstraction: native path + fallback path.
+2. Implement chart extension path for 7 priority chart types.
+3. Add workbook embedding (sheet + named ranges + relationship mapping).
+4. Add validator and snapshot tests for extension XML and relationship graph.
 
 ### Acceptance criteria
 
-- 7/7 chart type uu tien co native extension path.
-- Chart khong bi downgrade sai loai khi mo tren PowerPoint Desktop.
-- 100% tests chart moi pass + OpenXmlValidator pass.
+- 7/7 priority chart types have native extension paths.
+- Charts are not incorrectly downgraded when opened in PowerPoint Desktop.
+- 100% of new chart tests pass and OpenXmlValidator passes.
 
-## WS3 - Reliability va Security Hardening
+## WS3 - Reliability and Security Hardening
 
 ### Deliverables
 
-- Input policy (kich thuoc stream, extension whitelist, relation constraints).
-- Error model co operation context.
-- Negative tests cho malformed payload.
+- Input policy (stream size, extension whitelist, relationship constraints).
+- Error model with operation context.
+- Negative tests for malformed payloads.
 
 ### Tasks
 
-1. Them guard rails cho AddImage/ReplaceImage/Open/CreateFromTemplate va stream handling.
-2. Chuan hoa exception messages (co operation, target slide/shape/table/chart).
-3. Them defensive checks cho duplicate relation, missing part, invalid IDs.
-4. Bo sung test cases cho bad inputs, oversized payload, malformed OpenXml part.
+1. Add guard rails to AddImage/ReplaceImage/Open/CreateFromTemplate and stream handling.
+2. Standardize exception messages with operation and target context.
+3. Add defensive checks for duplicate relationships, missing parts, and invalid IDs.
+4. Add test cases for bad input, oversized payload, and malformed OpenXml parts.
 
 Implementation update 2026-03-13:
 
-- [x] Da them runtime input policy (`PptxInputPolicy`, `PptxRuntimeOptions`) va contextual exception (`PptxOperationException`).
-- [x] Da enforce guard rails cho luong image/template co test xac nhan.
-- [ ] Con thieu malformed part hardening va relation defensive checks nang cao.
+- [x] Runtime input policy (`PptxInputPolicy`, `PptxRuntimeOptions`) and contextual exception (`PptxOperationException`) were added.
+- [x] Guard rails for image/template flows were enforced with tests.
+- [ ] Advanced malformed-part hardening and relationship defensive checks were still pending at that point.
 
 ### Acceptance criteria
 
-- 100% API path chinh co argument validation ro rang.
-- Co test negative cho top 20 failure modes; pass rate 100%.
-- Khong phat sinh regression tren suite hien co.
+- 100% of main API paths have clear argument validation.
+- Negative tests for the top 20 failure modes pass 100%.
+- No regressions on the existing suite.
 
-## WS4 - Template Engine va Data Binding
+## WS4 - Template Engine and Data Binding
 
 ### Deliverables
 
-- Placeholder key convention + binding API.
-- Repeat/conditional rendering cho blocks/sections.
-- Example deck + docs "template-to-data".
+- Placeholder key conventions and binding API.
+- Repeat/conditional rendering for blocks/sections.
+- Example deck and "template-to-data" docs.
 
 ### Tasks
 
-1. Dinh nghia model: placeholder key, data context, render options.
-2. Implement binder cho text/table/list sections.
-3. Implement conditional hide/show va repeat slides.
-4. Add template integration tests voi nested object, null, empty collections.
+1. Define model for placeholder keys, data context, and render options.
+2. Implement binder for text/table/list sections.
+3. Implement conditional hide/show and slide repetition.
+4. Add template integration tests for nested objects, null values, and empty collections.
 
 ### Acceptance criteria
 
-- Co API bind model vao template deck trong <= 20 dong code cho use case co ban.
-- Co test cho missing key/null/empty/nested, pass 100%.
-- Output deck pass validator va mo on dinh.
+- Basic use case can bind model data into a template deck in <= 20 lines.
+- Tests for missing key/null/empty/nested cases pass 100%.
+- Output deck passes validator and opens stably.
 
 ## WS5 - Performance, Tooling, Docs
 
 ### Deliverables
 
-- Benchmark project va baseline metrics.
-- Perf budget/gate cho cac hot paths.
-- Cookbook docs + release checklist phase 2.
+- Benchmark project and baseline metrics.
+- Performance budget/gates for hot paths.
+- Phase 2 cookbook docs and release checklist.
 
 ### Tasks
 
-1. [x] Them benchmark cho tao 50/200 slides, chart-heavy deck, image-heavy deck.
-2. [x] Chot perf budget cho throughput va memory bang baseline artifacts commit trong repo.
-3. [x] Them CI/local step phat hien regression > nguong.
-4. [x] Cap nhat docs: migration notes, best practices, known limits.
+1. [x] Added benchmarks for 50/200-slide generation, chart-heavy decks, and image-heavy decks.
+2. [x] Locked perf budget for throughput and memory with committed baseline artifacts.
+3. [x] Added CI/local steps to detect threshold regressions.
+4. [x] Updated docs: migration notes, best practices, and known limits.
 
 ### Acceptance criteria
 
-- [x] Co baseline metrics cho it nhat 3 scenario lon.
-- [x] Regression > 10% bi fail gate hoac warning blocking merge (theo branch policy).
-- [x] Docs/cookbook cover >= 80% API surface uu tien phase 2.
+- [x] Baseline metrics exist for at least 3 large scenarios.
+- [x] Regression > 10% fails gate or triggers merge-blocking warning (depending on branch policy).
+- [x] Docs/cookbook cover >= 80% of Phase 2 priority API surface.
 
-## 5) Ke hoach trien khai theo sprint (de xuat 12 tuan)
+## 5) Sprint Implementation Plan (proposed 12 weeks)
 
 ## Sprint 1-2 (Foundation)
 
-- Chot interop feature matrix.
-- Chot architecture chart native + workbook embedding.
-- Chot error model va input policy.
+- Finalize interop feature matrix.
+- Finalize native chart + workbook embedding architecture.
+- Finalize error model and input policy.
 
 Exit criteria:
 
 - Design docs approved.
-- Test scaffolding co the chay profile matrix.
+- Test scaffolding can execute profile matrix.
 
 ## Sprint 3-4 (Interop + Hardening)
 
-- Mo rong interop tests va artifacts.
-- Implement guard rails + standardized exceptions.
-- Bo sung negative tests.
+- Expand interop tests and artifacts.
+- Implement guard rails and standardized exceptions.
+- Add negative tests.
 
 Exit criteria:
 
-- Interop baseline report lan 1.
-- Reliability suite pass.
+- Interop baseline report v1.
+- Reliability suite passes.
 
 ## Sprint 5-7 (Chart Native)
 
-- Implement native path cho chart uu tien.
-- Them workbook embedding.
-- Them snapshot/validator tests cho chart.
+- Implement native path for priority charts.
+- Add workbook embedding.
+- Add snapshot/validator tests for charts.
 
 Exit criteria:
 
-- 7/7 chart type uu tien da co native path.
-- Chart test suite pass.
+- 7/7 priority chart types have native paths.
+- Chart test suite passes.
 
 ## Sprint 8-10 (Template Engine)
 
-- Implement binder core + repeat/conditional.
-- Tich hop demo deck theo data model.
-- Them integration tests.
+- Implement binder core + repeat/conditional support.
+- Integrate data-model-driven demo deck.
+- Add integration tests.
 
 Exit criteria:
 
-- Template binder MVP ready.
+- Template binder MVP is ready.
 - Integration tests pass.
 
 ## Sprint 11-12 (Performance + Release Hardening)
 
-- Chot benchmarks va perf gates.
-- Chay interop matrix full + bug fix.
+- Finalize benchmarks and performance gates.
+- Run full interop matrix and bug fixes.
 - Final docs, release checklist, go/no-go.
 
 Exit criteria:
 
-- Dat tat ca gates section 7.
+- All gates in section 7 are met.
 
 Implementation update 2026-03-14:
 
-- [x] Benchmark suite da mo rong voi medium/large deck, chart-heavy, image-heavy, edit-existing.
-- [x] Da co metrics runner sinh JSON/Markdown artifacts tai Artifacts/Benchmarks/Latest.
-- [x] Da commit baseline artifacts tai Artifacts/Benchmarks/Baseline.
-- [x] Da co local script va GitHub Actions workflow de fail khi regression mean time hoac allocation > 10%.
-- [x] Da bo sung cookbook, migration notes, release checklist cho phase 2.
-- Khong con issue P0/P1.
+- [x] Benchmark suite expanded with medium/large deck, chart-heavy, image-heavy, and edit-existing scenarios.
+- [x] Metrics runner generates JSON/Markdown artifacts in Artifacts/Benchmarks/Latest.
+- [x] Baseline artifacts committed to Artifacts/Benchmarks/Baseline.
+- [x] Local script and GitHub Actions workflow fail when mean time/allocation regression > 10%.
+- [x] Cookbook, migration notes, and release checklist were added for Phase 2.
+- No remaining P0/P1 issues.
 
-## 6) KPI va theo doi
+## 6) KPIs and Tracking
 
-- Interop pass rate theo profile (Desktop/Web/Mac).
-- Validator pass rate theo nightly build.
+- Interop pass rate by profile (Desktop/Web/Mac).
+- Validator pass rate in nightly builds.
 - Snapshot stability (% baseline mismatch).
-- Median generation time cho 3 benchmark scenario.
-- So bug P0/P1/P2 theo sprint.
+- Median generation time for 3 benchmark scenarios.
+- P0/P1/P2 bug counts by sprint.
 
 ## 7) Release Gates (Go/No-Go)
 
-Release phase 2 chi duoc go-live neu:
+Phase 2 can go live only when:
 
-1. Test suite xanh 100% (unit + integration + interop automation).
-2. Interop matrix >= 95% pass, co ghi ro known limitations con lai.
-3. OpenXmlValidator pass 100% tren bo scenario release.
-4. Perf regression <= 10% so voi baseline chap nhan.
-5. Documentation release hoan tat: README, plan, cookbook, changelog.
+1. Test suite is 100% green (unit + integration + interop automation).
+2. Interop matrix >= 95% pass with remaining known limitations documented.
+3. OpenXmlValidator passes 100% on release scenarios.
+4. Performance regression <= 10% versus approved baseline.
+5. Release documentation is complete: README, plan, cookbook, changelog.
 
-## 8) Risk va giam thieu rui ro
+## 8) Risks and Mitigations
 
-1. Rui ro schema chart extension phuc tap.
-- Giam thieu: implement tung chart type theo wave, co fallback flag, test snapshots moi wave.
+1. Complex chart-extension schema risk.
+- Mitigation: implement chart types in waves, keep fallback flags, and add per-wave snapshot tests.
 
-2. Rui ro khac biet behavior giua Desktop/Web/Mac.
-- Giam thieu: profile-specific compatibility tests + manual review checklist trong moi RC.
+2. Behavior mismatch risk across Desktop/Web/Mac.
+- Mitigation: profile-specific compatibility tests and manual review checklist for each RC.
 
-3. Rui ro regression khi hardening input.
-- Giam thieu: backward-compatible defaults + deprecation notes + negative test matrix.
+3. Regression risk from input hardening.
+- Mitigation: backward-compatible defaults, deprecation notes, and negative test matrix.
 
-4. Rui ro cham tien do do scope lon.
-- Giam thieu: scope lock theo sprint, uu tien gates truoc, bo tri "must-have" va "nice-to-have".
+4. Schedule risk due to broad scope.
+- Mitigation: sprint scope lock, gate-first prioritization, and clear must-have vs nice-to-have split.
 
-## 9) Definition of Done cho moi feature phase 2
+## 9) Definition of Done for Each Phase 2 Feature
 
-1. Co API ro rang, naming phu hop fluent style hien tai.
-2. Co tests: happy path + edge cases + failure modes.
-3. Co validator pass va snapshot baseline (neu co XML complexity).
-4. Co cap nhat docs/example neu feature user-facing.
-5. Co checklist interop lien quan neu feature anh huong rendering.
+1. Clear API with naming that matches the existing fluent style.
+2. Tests exist for happy path, edge cases, and failure modes.
+3. Validator passes and snapshot baseline exists where XML complexity requires it.
+4. Docs/examples are updated for user-facing features.
+5. Relevant interop checklist exists when rendering behavior is affected.

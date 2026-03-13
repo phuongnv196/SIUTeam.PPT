@@ -1,142 +1,142 @@
 # SIUTeam.PPT Phase 1 Plan
 
-## Muc tieu
+## Goal
 
-Xay dung thu vien tao, sua, va xuat file PPTX dua tren DocumentFormat.OpenXml voi muc do bao phu tinh nang cao va output mo duoc on dinh trong PowerPoint.
+Build a library for creating, editing, and exporting PPTX files on top of DocumentFormat.OpenXml, with broad feature coverage and stable output that opens correctly in PowerPoint.
 
-## Pham vi Phase 1
+## Phase 1 Scope
 
-Phase 1 la giai doan dua SIUTeam.PPT den muc v1 production-ready, tap trung vao 8 nhom nang luc cot loi:
+Phase 1 brings SIUTeam.PPT to a v1 production-ready baseline, focused on 8 core capability areas:
 
-1. Picture API hoan chinh.
-2. Open va edit file PPTX co san.
-3. Charts dung nghia PowerPoint.
-4. Shapes day du hon.
-5. Animation nang cao.
-6. Text va Table.
-7. Theme, Layout, Master.
-8. Test va do on dinh.
+1. Complete Picture API.
+2. Open and edit existing PPTX files.
+3. PowerPoint-semantic charts.
+4. Broader shape support.
+5. Advanced animation.
+6. Text and table features.
+7. Theme, layout, and master support.
+8. Test quality and package stability.
 
-## Uu tien 1: Picture API hoan chinh
+## Priority 1: Complete Picture API
 
-- [x] Hoan thien crop, rotate, flip, transparency.
-- [x] Hoan thien alt text va accessibility metadata.
-- [x] Hoan thien shadow, reflection, brightness, contrast, grayscale.
-- [x] Danh gia lai kha nang render cua svg, heic, heif, avif, webp trong PowerPoint.
-- [x] Them regression demo/test cho image path, base64, byte[], stream.
-
-Acceptance criteria:
-
-- Them image tu nhieu input path hoac payload ma khong vo package.
-- Anh mo duoc on dinh trong PowerPoint.
-- Co test va sample cho crop/rotate/flip/effects/accessibility.
-
-## Uu tien 2: Open va edit file PPTX co san
-
-- [x] Them `PptxDocument.Open(...)`.
-- [x] Them API doc danh sach slide.
-- [x] Them API xoa, sap xep lai, duplicate slide.
-- [x] Them API tim va sua shape, text box, picture, chart hien co.
-- [x] Ho tro luu lai file sau khi chinh sua.
+- [x] Completed crop, rotate, flip, and transparency.
+- [x] Completed alt text and accessibility metadata.
+- [x] Completed shadow, reflection, brightness, contrast, and grayscale.
+- [x] Re-evaluated rendering support for svg, heic, heif, avif, and webp in PowerPoint.
+- [x] Added regression demo/tests for image path, base64, byte[], and stream.
 
 Acceptance criteria:
 
-- Co the mo file PPTX co san va thao tac slide noi dung co y nghia.
-- Khong lam hong quan he package khi luu lai.
-- Co test regression cho luong open/edit/save.
+- Image insertion from multiple input paths and payloads without package corruption.
+- Generated images open reliably in PowerPoint.
+- Tests and samples cover crop/rotate/flip/effects/accessibility.
 
-## Uu tien 3: Charts dung nghia PowerPoint
+## Priority 2: Open and Edit Existing PPTX
 
-- [x] Thay cac alias chart tam thoi bang implementation that su.
-- [x] Implement dung cho Map, Treemap, Sunburst, Histogram, BoxWhisker, Waterfall, Funnel.
-- [x] Implement stock chart dung semantics high-low-open-close.
-- [x] Them data labels, legend, axis options, marker, secondary axis.
-- [x] Them test mo file trong PowerPoint cho tung chart family.
-
-Acceptance criteria:
-
-- Chart API tao duoc cac chart family quan trong.
-- Output deck validator sach va khong bi downgrade bat ngo trong PowerPoint.
-- Co test va sample bao phu chart semantics chinh.
-
-## Uu tien 4: Shapes day du hon
-
-- [x] Bo sung Action Buttons.
-- [x] Bo sung Equation Shapes.
-- [x] Bo sung cac connector va arrow variants con thieu.
-- [x] Tach rieng line/connector API thay vi dung chung `AddShape(...)`.
-- [x] Them tuy chinh line ending, dash, join, arrow heads.
+- [x] Added `PptxDocument.Open(...)`.
+- [x] Added APIs to enumerate slides.
+- [x] Added APIs to delete, reorder, and duplicate slides.
+- [x] Added APIs to find and edit existing shapes, text boxes, pictures, and charts.
+- [x] Added support for saving after edits.
 
 Acceptance criteria:
 
-- Shape API du rong cho slide bao cao va flow diagram co ban.
-- Line/connector co API ro rang, khong mo ho voi shape thuong.
-- Co test cho connector va line style semantics.
+- Existing PPTX files can be opened and meaningfully edited.
+- Save operations preserve a valid package relationship graph.
+- Regression tests cover open/edit/save workflows.
 
-## Uu tien 5: Animation nang cao
+## Priority 3: PowerPoint-Semantic Charts
 
-- [x] Them repeat, rewind, auto-reverse.
-- [x] Them by word, by letter, smooth start, smooth end.
-- [x] Them remove/update/reorder animation.
-- [x] Them trigger types day du hon.
-- [x] Them regression validation cho timing XML.
-
-Acceptance criteria:
-
-- Animation API du cho use case thuc te pho bien.
-- Timing XML on dinh va pass validation.
-- Co test cho add/update/remove/reorder.
-
-## Uu tien 6: Text va Table
-
-- [x] Rich text runs voi bold, italic, underline, font family.
-- [x] Paragraph formatting, bullets, numbering, alignment, spacing.
-- [x] Table style, merge/split, border/fill, rich text per cell.
-- [x] Text autofit, vertical text, margins.
+- [x] Replaced temporary chart aliases with real implementations.
+- [x] Implemented Map, Treemap, Sunburst, Histogram, BoxWhisker, Waterfall, and Funnel.
+- [x] Implemented stock chart semantics (high-low-open-close).
+- [x] Added data labels, legend, axis options, markers, and secondary axis.
+- [x] Added tests that verify each chart family opens in PowerPoint.
 
 Acceptance criteria:
 
-- TextBox va table co muc do formatting du cho deck thuc te.
-- Co test XML/validator cho rich text va table semantics.
+- Chart APIs can generate important chart families.
+- Output passes validation and avoids unexpected downgrade behavior.
+- Tests and samples cover key chart semantics.
 
-## Uu tien 7: Theme, Layout, Master
+## Priority 4: Broader Shape Support
 
-- [x] Custom theme API.
-- [x] Slide layout va placeholder API.
-- [x] Import template tu file PPTX co san.
-- [x] Background image/gradient nang cao.
-
-Acceptance criteria:
-
-- Co the tai su dung branding, placeholder, va template deck.
-- Layout/theme operations luu package hop le.
-
-## Uu tien 8: Test va do on dinh
-
-- [x] Them project test tu dong cho package validity.
-- [x] Them golden-file tests cho slide, chart, image, animation.
-- [x] Kiem tra regression bang OpenXmlValidator.
-- [x] Giam duplicate code trong example va bo sung sample co cau truc ro rang.
+- [x] Added Action Buttons.
+- [x] Added Equation Shapes.
+- [x] Added missing connector and arrow variants.
+- [x] Split line/connector APIs from `AddShape(...)`.
+- [x] Added line ending, dash, join, and arrow head customization.
 
 Acceptance criteria:
 
-- Test suite xanh o muc release.
-- Example deck validate 0 loi.
-- Co regression net cho XML package quan trong.
+- Shape APIs are broad enough for report and basic flow-diagram use cases.
+- Line/connector APIs are explicit and semantically clear.
+- Tests validate connector and line styling semantics.
 
-## De xuat thu tu thuc hien
+## Priority 5: Advanced Animation
 
-Trang thai hien tai: Hoan tat toan bo roadmap 1 -> 8.
+- [x] Added repeat, rewind, and auto-reverse.
+- [x] Added by-word, by-letter, smooth start, and smooth end.
+- [x] Added remove/update/reorder animation APIs.
+- [x] Added richer trigger types.
+- [x] Added regression validation for timing XML.
 
-1. [x] Picture options con thieu.
+Acceptance criteria:
+
+- Animation APIs are sufficient for common real-world scenarios.
+- Timing XML remains valid and stable.
+- Tests cover add/update/remove/reorder.
+
+## Priority 6: Text and Table
+
+- [x] Added rich text runs with bold, italic, underline, and font family.
+- [x] Added paragraph formatting, bullets, numbering, alignment, and spacing.
+- [x] Added table style, merge/split, border/fill, and rich text per cell.
+- [x] Added text autofit, vertical text, and margins.
+
+Acceptance criteria:
+
+- TextBox and table formatting is sufficient for practical deck authoring.
+- XML/validator tests cover rich text and table semantics.
+
+## Priority 7: Theme, Layout, Master
+
+- [x] Added custom theme APIs.
+- [x] Added slide layout and placeholder APIs.
+- [x] Added template import from existing PPTX files.
+- [x] Added advanced image/gradient background support.
+
+Acceptance criteria:
+
+- Branding, placeholders, and templates can be reused effectively.
+- Theme/layout operations preserve package validity.
+
+## Priority 8: Test and Stability
+
+- [x] Added automated package-validity test project.
+- [x] Added golden-file tests for slide, chart, image, and animation.
+- [x] Added OpenXmlValidator-based regression checks.
+- [x] Reduced duplicate code in examples and improved sample structure.
+
+Acceptance criteria:
+
+- Test suite is release-ready.
+- Example deck validates with zero errors.
+- XML package regressions are caught early.
+
+## Suggested Execution Order
+
+Current status: roadmap 1 -> 8 completed.
+
+1. [x] Complete picture options.
 2. [x] Open/edit existing PPTX.
-3. [x] Chart implementations con dang alias.
-4. [x] Shape families con thieu.
-5. [x] Animation nang cao.
-6. [x] Text/table formatting.
-7. [x] Theme/layout/master.
-8. [x] Test suite hoan chinh.
+3. [x] Replace chart aliases with true implementations.
+4. [x] Expand shape families.
+5. [x] Add advanced animation.
+6. [x] Improve text/table formatting.
+7. [x] Add theme/layout/master support.
+8. [x] Complete test suite.
 
-## Ket luan
+## Conclusion
 
-Phase 1 da dat muc v1 production-ready cho cac nhom tinh nang cot loi. Cac backlog enterprise tiep theo duoc tach rieng sang Phase 2.
+Phase 1 reached the v1 production-ready baseline for core capabilities. Enterprise-grade backlog items were moved to Phase 2.

@@ -1,89 +1,89 @@
-# Checklist Phase 1 (cap nhat 2026-03-14)
+# Phase 1 Checklist (updated 2026-03-14)
 
-## Tong quan
+## Overview
 
-- Trang thai hien tai: Phase 1 da dat muc v1 production-ready.
-- Da hoan tat toan bo roadmap 1 -> 8.
-- Test suite, example, va package validity da duoc dua vao release gate cua v1.
-- Backlog enterprise va cac release gate nang cao da duoc tach rieng sang Phase 2.
+- Current status: Phase 1 reached the v1 production-ready baseline.
+- Roadmap 1 -> 8 is complete.
+- Test suite, example output, and package-validity checks are part of the v1 release gate.
+- Enterprise-grade backlog and advanced release gates were moved to Phase 2.
 
-## WS1 - Picture API hoan chinh
+## WS1 - Complete Picture API
 
-- [x] Da hoan thien crop, rotate, flip, transparency.
-- [x] Da hoan thien alt text va accessibility metadata.
-- [x] Da hoan thien shadow, reflection, brightness, contrast, grayscale.
-- [x] Da danh gia kha nang render cua svg, heic, heif, avif, webp trong PowerPoint.
-- [x] Da them regression demo/test cho image path, base64, byte[], stream.
-- [x] (Khong con muc WS1 quan trong dang mo trong pham vi v1 production-ready.)
+- [x] Completed crop, rotate, flip, and transparency.
+- [x] Completed alt text and accessibility metadata.
+- [x] Completed shadow, reflection, brightness, contrast, and grayscale.
+- [x] Re-evaluated rendering support for svg, heic, heif, avif, and webp in PowerPoint.
+- [x] Added regression demo/tests for image path, base64, byte[], and stream.
+- [x] (No critical WS1 items remain open within the v1 production-ready scope.)
 
-## WS2 - Open va edit file PPTX co san
+## WS2 - Open and Edit Existing PPTX
 
-- [x] Da them `PptxDocument.Open(...)`.
-- [x] Da co API doc danh sach slide.
-- [x] Da co API xoa, sap xep lai, duplicate slide.
-- [x] Da co API tim va sua shape, text box, picture, chart hien co.
-- [x] Da ho tro luu lai file sau khi chinh sua.
-- [x] (Khong con muc WS2 quan trong dang mo trong pham vi v1 production-ready.)
+- [x] Added `PptxDocument.Open(...)`.
+- [x] Added APIs to enumerate slides.
+- [x] Added APIs to delete, reorder, and duplicate slides.
+- [x] Added APIs to find and edit existing shapes, text boxes, pictures, and charts.
+- [x] Added support for saving after edits.
+- [x] (No critical WS2 items remain open within the v1 production-ready scope.)
 
-## WS3 - Charts dung nghia PowerPoint
+## WS3 - PowerPoint-Semantic Charts
 
-- [x] Da thay cac alias chart tam thoi bang implementation that su.
-- [x] Da implement dung cho Map, Treemap, Sunburst, Histogram, BoxWhisker, Waterfall, Funnel.
-- [x] Da implement stock chart dung semantics high-low-open-close.
-- [x] Da them data labels, legend, axis options, marker, secondary axis.
-- [x] Da them test mo file trong PowerPoint cho tung chart family.
-- [x] (Khong con muc WS3 quan trong dang mo trong pham vi v1 production-ready.)
+- [x] Replaced temporary chart aliases with real implementations.
+- [x] Implemented Map, Treemap, Sunburst, Histogram, BoxWhisker, Waterfall, and Funnel.
+- [x] Implemented stock chart semantics (high-low-open-close).
+- [x] Added data labels, legend, axis options, markers, and secondary axis.
+- [x] Added tests that verify each chart family opens in PowerPoint.
+- [x] (No critical WS3 items remain open within the v1 production-ready scope.)
 
-## WS4 - Shapes day du hon
+## WS4 - Broader Shape Support
 
-- [x] Da bo sung Action Buttons.
-- [x] Da bo sung Equation Shapes.
-- [x] Da bo sung cac connector va arrow variants con thieu.
-- [x] Da tach rieng line/connector API thay vi dung chung `AddShape(...)`.
-- [x] Da them tuy chinh line ending, dash, join, arrow heads.
-- [x] (Khong con muc WS4 quan trong dang mo trong pham vi v1 production-ready.)
+- [x] Added Action Buttons.
+- [x] Added Equation Shapes.
+- [x] Added missing connector and arrow variants.
+- [x] Split line/connector APIs from `AddShape(...)`.
+- [x] Added line ending, dash, join, and arrow head customization.
+- [x] (No critical WS4 items remain open within the v1 production-ready scope.)
 
-## WS5 - Animation nang cao
+## WS5 - Advanced Animation
 
-- [x] Da them repeat, rewind, auto-reverse.
-- [x] Da them by word, by letter, smooth start, smooth end.
-- [x] Da them remove/update/reorder animation.
-- [x] Da them trigger types day du hon.
-- [x] Da them regression validation cho timing XML.
-- [x] (Khong con muc WS5 quan trong dang mo trong pham vi v1 production-ready.)
+- [x] Added repeat, rewind, and auto-reverse.
+- [x] Added by-word, by-letter, smooth start, and smooth end.
+- [x] Added remove/update/reorder animation APIs.
+- [x] Added richer trigger types.
+- [x] Added regression validation for timing XML.
+- [x] (No critical WS5 items remain open within the v1 production-ready scope.)
 
-## WS6 - Text va Table
+## WS6 - Text and Table
 
-- [x] Da co rich text runs voi bold, italic, underline, font family.
-- [x] Da co paragraph formatting, bullets, numbering, alignment, spacing.
-- [x] Da co table style, merge/split, border/fill, rich text per cell.
-- [x] Da co text autofit, vertical text, margins.
-- [x] (Khong con muc WS6 quan trong dang mo trong pham vi v1 production-ready.)
+- [x] Added rich text runs with bold, italic, underline, and font family.
+- [x] Added paragraph formatting, bullets, numbering, alignment, and spacing.
+- [x] Added table style, merge/split, border/fill, and rich text per cell.
+- [x] Added text autofit, vertical text, and margins.
+- [x] (No critical WS6 items remain open within the v1 production-ready scope.)
 
 ## WS7 - Theme, Layout, Master
 
-- [x] Da co custom theme API.
-- [x] Da co slide layout va placeholder API.
-- [x] Da ho tro import template tu file PPTX co san.
-- [x] Da co background image/gradient nang cao.
-- [x] (Khong con muc WS7 quan trong dang mo trong pham vi v1 production-ready.)
+- [x] Added custom theme APIs.
+- [x] Added slide layout and placeholder APIs.
+- [x] Added template import from existing PPTX files.
+- [x] Added advanced image/gradient background support.
+- [x] (No critical WS7 items remain open within the v1 production-ready scope.)
 
-## WS8 - Test va do on dinh
+## WS8 - Test and Stability
 
-- [x] Da them project test tu dong cho package validity.
-- [x] Da them golden-file tests cho slide, chart, image, animation.
-- [x] Da kiem tra regression bang OpenXmlValidator.
-- [x] Da giam duplicate code trong example va bo sung sample co cau truc ro rang.
-- [x] (Khong con muc WS8 quan trong dang mo trong pham vi v1 production-ready.)
+- [x] Added automated package-validity test project.
+- [x] Added golden-file tests for slide, chart, image, and animation.
+- [x] Added OpenXmlValidator-based regression checks.
+- [x] Reduced duplicate example code and improved sample structure.
+- [x] (No critical WS8 items remain open within the v1 production-ready scope.)
 
 ## Release Gate
 
-- [x] Roadmap 1 -> 8 da hoan tat.
-- [x] Test suite da duoc dua vao muc release-ready.
-- [x] Example deck va package validity da la mot phan cua quality gate.
-- [x] Backlog sau v1 da duoc tach rieng sang Phase 2.
+- [x] Roadmap 1 -> 8 completed.
+- [x] Test suite is release-ready.
+- [x] Example output and package validity are part of quality gates.
+- [x] Post-v1 backlog moved to Phase 2.
 
-## Ket luan
+## Conclusion
 
-- [x] Phase 1 da dat muc v1 production-ready cho cac nhom tinh nang cot loi.
-- [x] Khong con hang muc Phase 1 quan trong dang mo trong pham vi v1 release.
+- [x] Phase 1 achieved the v1 production-ready baseline across core capability areas.
+- [x] No critical Phase 1 items remain open within the v1 release scope.

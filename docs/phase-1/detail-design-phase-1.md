@@ -1,94 +1,94 @@
 # SIUTeam.PPT Detail Design - Phase 1
 
-## Muc tieu thiet ke
+## Design Objective
 
-Thiet ke Phase 1 huong den mot core library fluent, de su dung, va tao package PPTX hop le khi thao tac tren slide, shape, picture, chart, text, table, animation, va theme/layout.
+Phase 1 design targets a fluent, easy-to-use core library that generates valid PPTX packages while supporting operations on slides, shapes, pictures, charts, text, tables, animations, and theme/layout assets.
 
-## Nguyen tac thiet ke
+## Design Principles
 
-1. API fluently chainable tren `PptxDocument` va `PptxSlide`.
-2. Uu tien package validity va output mo duoc trong PowerPoint.
-3. Bao ton phong cach wrapper don gian phia tren Open XML SDK.
-4. Co test regression cho nhung luong XML nhay cam.
+1. Fluent API chaining on `PptxDocument` and `PptxSlide`.
+2. Package validity and PowerPoint compatibility over convenience.
+3. Preserve a straightforward wrapper style above Open XML SDK primitives.
+4. Add regression tests for XML-sensitive workflows.
 
-## Kien truc tong quan
+## High-Level Architecture
 
-### Document layer
+### Document Layer
 
-- `PptxDocument` quan ly lifecycle tao/mo/luu package, slide ordering, layout/theme/master, va template import.
+- `PptxDocument` manages package lifecycle (create/open/save), slide ordering, layout/theme/master operations, and template import.
 
-### Slide layer
+### Slide Layer
 
-- `PptxSlide` la diem vao chinh de them text box, shape, line, connector, picture, table, chart, background, transition, va animation.
+- `PptxSlide` is the main entry point for adding text boxes, shapes, lines, connectors, pictures, tables, charts, backgrounds, transitions, and animations.
 
-### Model layer
+### Model Layer
 
-- Cac model nhu `PptxRect`, `PptxColor`, `PptxParagraph`, `PptxTextRun`, `PptxTableOptions`, `PptxChartOptions` tao lop API strongly-typed o tren Open XML primitives.
+- Models such as `PptxRect`, `PptxColor`, `PptxParagraph`, `PptxTextRun`, `PptxTableOptions`, and `PptxChartOptions` provide strongly typed APIs over Open XML primitives.
 
-### Rendering layer
+### Rendering Layer
 
-- Moi API shape/content render truc tiep xuong Open XML DOM va luu lai vao slide/package parts.
+- Each API serializes directly to the Open XML DOM and persists updates into slide/package parts.
 
-### Validation layer
+### Validation Layer
 
-- Test suite dung `OpenXmlValidator`, golden snapshots, va package validity assertions de bat regression som.
+- The test suite uses `OpenXmlValidator`, golden snapshots, and package validity assertions to catch regressions early.
 
-## Detail design theo nhom nang luc
+## Detailed Design by Capability Area
 
-### 1. Picture pipeline
+### 1. Picture Pipeline
 
-- Ho tro input path, base64, byte[], stream.
-- Anh duoc dua vao image parts va gắn quan he hop le tu slide.
-- Crop/rotate/flip/transparency/effects duoc map vao DrawingML.
-- Metadata accessibility duoc dua vao non-visual picture properties.
+- Supports path, base64, byte[], and stream inputs.
+- Writes image data to image parts and creates valid slide relationships.
+- Maps crop/rotate/flip/transparency/effects to DrawingML.
+- Writes accessibility metadata into non-visual picture properties.
 
-### 2. Open/Edit existing deck
+### 2. Open/Edit Existing Deck
 
-- `Open(...)` mo package co san va expose slide/content editing APIs.
-- He thong thao tac slide (delete/move/duplicate) phai cap nhat quan he va ordering an toan.
-- Shape, text box, picture, chart hien co co the duoc tim va sua qua APIs wrapper.
+- `Open(...)` loads existing packages and exposes slide/content editing APIs.
+- Slide operations (delete/move/duplicate) must update relationships and ordering safely.
+- Existing shapes, text boxes, pictures, and charts are discoverable and editable via wrapper APIs.
 
-### 3. Chart architecture
+### 3. Chart Architecture
 
-- Chart API thong nhat `AddChart(...)` voi options cho labels, legend, axis, marker, secondary axis.
-- Cac chart family duoc map vao XML dung semantics thay vi alias tam.
-- Stock chart va nhom chart Office moi duoc implement o muc chart semantics phu hop cho v1.
+- Unified chart API via `AddChart(...)` with options for labels, legend, axis, marker, and secondary axis.
+- Chart families are mapped to semantically correct XML rather than temporary aliases.
+- Stock charts and modern Office chart families are implemented at the Phase 1 semantic baseline.
 
-### 4. Shape va connector
+### 4. Shape and Connector
 
-- Shape type enum rong de map toi `PresetGeometry`.
-- Line/connector duoc tach API rieng de the hien y nghia va line styling ro rang.
-- Arrow head, dash, join style duoc encode vao outline semantics.
+- Broad shape enum maps to `PresetGeometry` values.
+- Line/connector APIs are separated for clearer intent and styling.
+- Arrow head, dash, and join styles are encoded in outline semantics.
 
 ### 5. Animation
 
-- Animation layer phai ho tro add, update, remove, reorder.
-- Timing model ho tro `OnClick`, `WithPrevious`, `AfterPrevious`, trigger shape, repeat, rewind, auto-reverse, text animation.
-- Timing XML phai co regression tests rieng.
+- Animation APIs support add, update, remove, and reorder.
+- Timing model supports `OnClick`, `WithPrevious`, `AfterPrevious`, trigger shape, repeat, rewind, auto-reverse, and text animation.
+- Timing XML has dedicated regression tests.
 
-### 6. Text va table
+### 6. Text and Table
 
-- Rich text qua `PptxParagraph` va `PptxTextRun`.
-- Paragraph support alignment, bullets, numbering, spacing.
-- Table support style, border/fill, merge/split, rich text tung cell.
+- Rich text modeled through `PptxParagraph` and `PptxTextRun`.
+- Paragraph support includes alignment, bullets, numbering, and spacing.
+- Table support includes style, border/fill, merge/split, and rich text per cell.
 
-### 7. Theme, layout, master, template
+### 7. Theme, Layout, Master, Template
 
-- Theme va layout APIs phai tai su dung duoc trong tao deck co branding.
-- Template import cho phep build deck moi dua tren file co san.
-- Background ho tro solid, gradient, image.
+- Theme and layout APIs support reusable branded deck generation.
+- Template import enables building new decks from existing PPTX files.
+- Background supports solid, gradient, and image modes.
 
-### 8. Test strategy
+### 8. Test Strategy
 
-- Golden snapshots cho XML quan trong.
-- Package validity tests cho slide/content scenarios chinh.
-- Example project hoat dong nhu integration sample va smoke validation target.
+- Golden snapshots for critical XML outputs.
+- Package validity tests for major slide/content scenarios.
+- Example project acts as integration sample and smoke-validation target.
 
-## Gioi han co chu y cua Phase 1
+## Known Phase 1 Limits
 
-1. Chua co interop certification day du Desktop/Web/Mac.
-2. Chua co chart native fidelity muc enterprise cho toan bo chart Office moi.
-3. Chua co template engine/data binding day du.
-4. Chua co perf gate va benchmark maturity.
+1. No full Desktop/Web/Mac interop certification yet.
+2. No enterprise-grade native fidelity for all modern Office chart families.
+3. No full template engine/data-binding baseline.
+4. No mature performance gate and benchmark pipeline.
 
-Nhung muc nay la dau vao cua Phase 2.
+These areas were carried forward into Phase 2.
