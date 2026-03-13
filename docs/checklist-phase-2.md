@@ -39,7 +39,7 @@
 
 ### Chua lam
 
-- [ ] (Khong con muc WS2 quan trong dang mo trong pham vi native fidelity baseline.)
+- [x] (Khong con muc WS2 quan trong dang mo trong pham vi native fidelity baseline.)
 
 ## WS3 - Reliability va Security Hardening
 
