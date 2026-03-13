@@ -82,8 +82,8 @@ Trang thai hien tai: Hoan tat toan bo roadmap 1 -> 8.
 
 ### P2.1 Interop matrix (Desktop/Web/Mac)
 
-- [ ] Xay dung bo test interop toi thieu cho 3 moi truong: PowerPoint Desktop Windows, PowerPoint Web, PowerPoint Mac.
-- [ ] Chot danh sach feature bat buoc pass cho tung moi truong.
+- [x] Xay dung bo test interop toi thieu cho 3 moi truong: PowerPoint Desktop Windows, PowerPoint Web, PowerPoint Mac.
+- [x] Chot danh sach feature bat buoc pass cho tung moi truong.
 
 Acceptance criteria:
 
@@ -93,8 +93,8 @@ Acceptance criteria:
 
 ### P2.2 Chart native fidelity
 
-- [ ] Thay fallback cho Map/Treemap/Sunburst/Histogram/BoxWhisker/Waterfall/Funnel bang extension chart semantics phu hop.
-- [ ] Ho tro data-sheet embedding cho chart (Workbook part) de tang office interoperability.
+- [x] Thay fallback cho Map/Treemap/Sunburst/Histogram/BoxWhisker/Waterfall/Funnel bang extension chart semantics phu hop.
+- [x] Ho tro data-sheet embedding cho chart (Workbook part) de tang office interoperability.
 
 Acceptance criteria:
 
@@ -104,8 +104,8 @@ Acceptance criteria:
 
 ### P2.3 Reliability va Security hardening
 
-- [ ] Them guard rail cho input stream/path/size.
-- [ ] Chuan hoa error model co context (slide name, shape name, operation).
+- [x] Them guard rail cho input stream/path/size.
+- [x] Chuan hoa error model co context (slide name, shape name, operation).
 
 Acceptance criteria:
 
@@ -115,8 +115,8 @@ Acceptance criteria:
 
 ### P2.4 Template engine va data binding
 
-- [ ] Ho tro dat ten placeholder key va bind du lieu.
-- [ ] Ho tro repeat/conditional cho block slide/content.
+- [x] Ho tro dat ten placeholder key va bind du lieu.
+- [x] Ho tro repeat/conditional cho block slide/content.
 
 Acceptance criteria:
 
@@ -126,8 +126,8 @@ Acceptance criteria:
 
 ### P2.5 Performance va DevEx
 
-- [ ] Them benchmark cho cac luong nong (add shape/table/chart/edit).
-- [ ] Dat baseline hieu nang va nguong canh bao regression.
+- [x] Them benchmark cho cac luong nong (add shape/table/chart/edit).
+- [x] Dat baseline hieu nang va nguong canh bao regression.
 
 Acceptance criteria:
 

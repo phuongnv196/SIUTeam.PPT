@@ -5,7 +5,7 @@
 - Trang thai test hien tai: 134/134 tests pass.
 - Da co implementation cho nen tang WS2, WS3, WS4.
 - Da hoan tat WS1 matrix baseline + artifacts/reporting.
-- Chua hoan tat WS5 perf/devex.
+- Da hoan tat WS5 perf/devex baseline.
 
 ## WS1 - Interop Matrix (Desktop/Web/Mac)
 
@@ -82,15 +82,16 @@
 ### Da lam
 
 - [x] Da tao project SIUTeam.PPT.Benchmarks (BenchmarkDotNet) va add vao solution.
-- [x] Da co 4 benchmark scenarios khoi tao: small deck, chart-heavy, image-heavy, edit-existing.
+- [x] Da co benchmark scenarios cho small deck, medium deck, large deck, chart-heavy, image-heavy, edit-existing.
+- [x] Da co baseline metrics commit cho cac scenario lon tai Artifacts/Benchmarks/Baseline.
+- [x] Da co perf regression gate >10% cho local script va CI workflow.
+- [x] Da hoan tat cookbook, migration notes, release checklist phase 2.
 
 ### Chua lam
 
-- [ ] Chua co baseline metrics cho cac scenario lon.
-- [ ] Chua co perf regression gate >10% tren CI/local.
-- [ ] Chua hoan tat cookbook/migration notes/release checklist phase 2.
+- [x] (Khong con muc WS5 quan trong dang mo trong pham vi perf/devex baseline.)
 
 ## Ket luan
 
 - Da dong baseline cho WS1, WS2, WS3 va WS4; template engine da co parser/token-graph, slide repeat, shape expansion, table-row expansion.
-- Phan con lai de dat release gate phase 2 tap trung vao WS5 perf/devex.
+- Da dong baseline cho WS5 voi benchmark artifacts, regression gate >10%, va bo tai lieu release/cookbook/migration.

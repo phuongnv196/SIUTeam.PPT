@@ -1,0 +1,38 @@
+name: perf-gate
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'SIUTeam.PPT/**'
+      - 'SIUTeam.PPT.Benchmarks/**'
+      - 'SIUTeam.PPT.Example/**'
+      - 'SIUTeam.PPT.Tests/**'
+      - 'scripts/**'
+      - 'docs/**'
+
+jobs:
+  perf-gate:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Run benchmark metrics
+        shell: pwsh
+        run: .\scripts\run-benchmarks.ps1
+
+      - name: Check regression gate
+        shell: pwsh
+        run: .\scripts\check-perf-regression.ps1
+
+      - name: Upload benchmark artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-metrics
+          path: Artifacts/Benchmarks/Latest

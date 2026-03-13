@@ -45,9 +45,28 @@ public class DeckBuildBenchmarks
     public long SmallDeck_Create10Slides()
     {
         var path = Path.Combine(_workspaceRoot, $"small-{Guid.NewGuid():N}.pptx");
+        return CreateTextDeck(path, slideCount: 10);
+    }
+
+    [Benchmark]
+    public long MediumDeck_Create50Slides()
+    {
+        var path = Path.Combine(_workspaceRoot, $"medium-{Guid.NewGuid():N}.pptx");
+        return CreateTextDeck(path, slideCount: 50);
+    }
+
+    [Benchmark]
+    public long LargeDeck_Create200Slides()
+    {
+        var path = Path.Combine(_workspaceRoot, $"large-{Guid.NewGuid():N}.pptx");
+        return CreateTextDeck(path, slideCount: 200);
+    }
+
+    private static long CreateTextDeck(string path, int slideCount)
+    {
         using (var ppt = PptxDocument.Create(path))
         {
-            for (var i = 0; i < 10; i++)
+            for (var i = 0; i < slideCount; i++)
             {
                 ppt.AddSlide().AddTextBox(
                     PptxRect.FromPixels(72, 72, 700, 90),

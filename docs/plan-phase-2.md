@@ -192,16 +192,16 @@ Implementation update 2026-03-13:
 
 ### Tasks
 
-1. Them benchmark cho tao 50/200 slides, chart-heavy deck, image-heavy deck.
-2. Chot perf budget cho throughput va memory.
-3. Them CI/local step phat hien regression > nguong.
-4. Cap nhat docs: migration notes, best practices, known limits.
+1. [x] Them benchmark cho tao 50/200 slides, chart-heavy deck, image-heavy deck.
+2. [x] Chot perf budget cho throughput va memory bang baseline artifacts commit trong repo.
+3. [x] Them CI/local step phat hien regression > nguong.
+4. [x] Cap nhat docs: migration notes, best practices, known limits.
 
 ### Acceptance criteria
 
-- Co baseline metrics cho it nhat 3 scenario lon.
-- Regression > 10% bi fail gate hoac warning blocking merge (theo branch policy).
-- Docs/cookbook cover >= 80% API surface uu tien phase 2.
+- [x] Co baseline metrics cho it nhat 3 scenario lon.
+- [x] Regression > 10% bi fail gate hoac warning blocking merge (theo branch policy).
+- [x] Docs/cookbook cover >= 80% API surface uu tien phase 2.
 
 ## 5) Ke hoach trien khai theo sprint (de xuat 12 tuan)
 
@@ -258,6 +258,14 @@ Exit criteria:
 Exit criteria:
 
 - Dat tat ca gates section 7.
+
+Implementation update 2026-03-14:
+
+- [x] Benchmark suite da mo rong voi medium/large deck, chart-heavy, image-heavy, edit-existing.
+- [x] Da co metrics runner sinh JSON/Markdown artifacts tai Artifacts/Benchmarks/Latest.
+- [x] Da commit baseline artifacts tai Artifacts/Benchmarks/Baseline.
+- [x] Da co local script va GitHub Actions workflow de fail khi regression mean time hoac allocation > 10%.
+- [x] Da bo sung cookbook, migration notes, release checklist cho phase 2.
 - Khong con issue P0/P1.
 
 ## 6) KPI va theo doi
