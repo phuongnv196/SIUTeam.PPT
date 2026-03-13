@@ -41,7 +41,7 @@ public class ChartRenderStrategyTests
         }
     }
 
-    // ── NativePreferred on approximated types throws ──────────────────────────
+    // ── NativePreferred now supports chartEx-priority families ───────────────
 
     [Theory]
     [InlineData(PptxChartType.Map)]
@@ -51,25 +51,29 @@ public class ChartRenderStrategyTests
     [InlineData(PptxChartType.BoxWhisker)]
     [InlineData(PptxChartType.Waterfall)]
     [InlineData(PptxChartType.Funnel)]
-    public void NativePreferred_ApproximatedType_ThrowsChartNoNativeRenderer(PptxChartType chartType)
+    public void NativePreferred_ChartExType_BuildsAndValidates(PptxChartType chartType)
     {
-        var filePath = OpenXmlTestHelper.CreateTempPath($"rs-native-fail-{chartType}");
+        var filePath = OpenXmlTestHelper.CreateTempPath($"rs-native-chartex-{chartType}");
         try
         {
-            using var ppt = PptxDocument.Create(filePath);
-            var slide = ppt.AddSlide();
-
-            var ex = Assert.Throws<PptxOperationException>(() =>
-                slide.AddChart(
+            using (var ppt = PptxDocument.Create(filePath))
+            {
+                ppt.AddSlide().AddChart(
                     PptxRect.FromPixels(80, 80, 800, 400),
                     chartType,
                     SampleData(chartType),
                     chartTitle: null,
-                    options: new PptxChartOptions { RenderStrategy = PptxChartRenderStrategy.NativePreferred }));
+                    options: new PptxChartOptions
+                    {
+                        RenderStrategy = PptxChartRenderStrategy.NativePreferred,
+                        EmbedWorkbookData = true,
+                    });
+                ppt.Save();
+            }
 
-            Assert.Equal("AddChart", ex.Operation);
-            Assert.Equal("CHART_NO_NATIVE_RENDERER", ex.DetailCode);
-            Assert.Equal(chartType.ToString(), ex.TargetName);
+            using var doc = PresentationDocument.Open(filePath, false);
+            var errors = new OpenXmlValidator().Validate(doc).ToList();
+            Assert.Empty(errors);
         }
         finally
         {

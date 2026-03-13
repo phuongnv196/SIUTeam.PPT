@@ -2,10 +2,10 @@
 
 ## Tong quan
 
-- Trang thai test hien tai: 122/122 tests pass.
+- Trang thai test hien tai: 124/124 tests pass.
 - Da co implementation cho nen tang WS2, WS3, WS4.
 - Da hoan tat WS1 matrix baseline + artifacts/reporting.
-- Chua co implementation day du cho WS2 native fidelity 7/7 va WS5 perf/devex.
+- Chua hoan tat WS5 perf/devex.
 
 ## WS1 - Interop Matrix (Desktop/Web/Mac)
 
@@ -22,7 +22,7 @@
 
 ### Chua lam
 
-- [ ] (Khong con muc WS1 quan trong dang mo trong pham vi matrix baseline.)
+- [x] (Khong con muc WS1 quan trong dang mo trong pham vi matrix baseline.)
 
 ## WS2 - Chart Native Fidelity
 
@@ -33,12 +33,13 @@
 - [x] Da co loi ro rang khi NativePreferred gap chart khong co native path (CHART_NO_NATIVE_RENDERER).
 - [x] Da bat dau ChartWorkbookEmbedder (EmbeddedPackagePart + externalData).
 - [x] Da co test cho render strategy va workbook embedding.
+- [x] Da dat 7/7 chart type uu tien co native extension path theo NativePreferred.
+- [x] Da bind chart references toi workbook ranges theo model native day du.
+- [x] Da co baseline snapshot/validator tests cho toan bo nhom chart extension native.
 
 ### Chua lam
 
-- [ ] Chua dat 7/7 chart type uu tien co native extension path (chartEx/native fidelity muc cao).
-- [ ] Chua bind chart references toi workbook ranges theo model native day du.
-- [ ] Chua co baseline snapshot/validator tests cho toan bo nhom chart extension native.
+- [ ] (Khong con muc WS2 quan trong dang mo trong pham vi native fidelity baseline.)
 
 ## WS3 - Reliability va Security Hardening
 

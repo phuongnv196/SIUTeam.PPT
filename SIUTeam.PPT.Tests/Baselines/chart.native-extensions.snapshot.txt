@@ -1,0 +1,7 @@
+Map|scatterChart|Embedded=True|ExternalData=True|FormulaCount=3
+Treemap|areaChart|Embedded=True|ExternalData=True|FormulaCount=3
+Sunburst|doughnutChart|Embedded=True|ExternalData=True|FormulaCount=3
+Histogram|barChart|Embedded=True|ExternalData=True|FormulaCount=3
+BoxWhisker|stockChart|Embedded=True|ExternalData=True|FormulaCount=12
+Waterfall|barChart|Embedded=True|ExternalData=True|FormulaCount=6
+Funnel|barChart|Embedded=True|ExternalData=True|FormulaCount=3

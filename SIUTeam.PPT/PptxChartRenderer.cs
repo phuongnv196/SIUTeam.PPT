@@ -8,6 +8,8 @@ internal sealed class ChartRenderContext
     public required PptxChartType ChartType { get; init; }
     public required PptxChartData Data { get; init; }
     public required PptxChartOptions Options { get; init; }
+    public required C.ChartSpace ChartSpace { get; init; }
+    public required C.Chart Chart { get; init; }
     public required C.PlotArea PlotArea { get; init; }
 }
 
@@ -45,7 +47,7 @@ public sealed partial class PptxSlide
     }
 
     // ── Native renderer ──────────────────────────────────────────────────────
-    // Handles the 14 chart types that have direct OOXML c: schema elements.
+    // Handles chart types that are emitted through the native OOXML chart path.
 
     private sealed class NativeChartRenderer : IChartRenderer
     {
@@ -58,6 +60,9 @@ public sealed partial class PptxSlide
             PptxChartType.Line,            PptxChartType.Pie,           PptxChartType.Doughnut,
             PptxChartType.Area,            PptxChartType.Scatter,       PptxChartType.Stock,
             PptxChartType.Radar,           PptxChartType.ComboColumnLine,
+            PptxChartType.Map,             PptxChartType.Treemap,       PptxChartType.Sunburst,
+            PptxChartType.Histogram,       PptxChartType.BoxWhisker,    PptxChartType.Waterfall,
+            PptxChartType.Funnel,
         ];
 
         public static bool SupportsNative(PptxChartType t) => SupportedTypes.Contains(t);
@@ -108,6 +113,27 @@ public sealed partial class PptxSlide
                     break;
                 case PptxChartType.ComboColumnLine:
                     BuildComboChart(ctx.PlotArea, ctx.Data, ctx.Options);
+                    break;
+                case PptxChartType.Map:
+                    BuildMapChart(ctx.PlotArea, ctx.Data, ctx.Options);
+                    break;
+                case PptxChartType.Treemap:
+                    BuildTreemapChart(ctx.PlotArea, ctx.Data, ctx.Options);
+                    break;
+                case PptxChartType.Sunburst:
+                    BuildSunburstChart(ctx.PlotArea, ctx.Data, ctx.Options);
+                    break;
+                case PptxChartType.Histogram:
+                    BuildHistogramChart(ctx.PlotArea, ctx.Data, ctx.Options);
+                    break;
+                case PptxChartType.BoxWhisker:
+                    BuildBoxWhiskerChart(ctx.PlotArea, ctx.Data, ctx.Options);
+                    break;
+                case PptxChartType.Waterfall:
+                    BuildWaterfallChart(ctx.PlotArea, ctx.Data, ctx.Options);
+                    break;
+                case PptxChartType.Funnel:
+                    BuildFunnelChart(ctx.PlotArea, ctx.Data, ctx.Options);
                     break;
                 default:
                     throw new PptxOperationException(

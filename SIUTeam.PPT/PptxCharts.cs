@@ -141,6 +141,8 @@ public sealed partial class PptxSlide
             ChartType = chartType,
             Data = data,
             Options = chartOptions,
+            ChartSpace = chartSpace,
+            Chart = chart,
             PlotArea = plotArea,
         });
         chart.Append(plotArea);
@@ -158,7 +160,7 @@ public sealed partial class PptxSlide
 
         if (chartOptions.EmbedWorkbookData)
         {
-            ChartWorkbookEmbedder.Embed(chartPart, chartSpace, data);
+            ChartWorkbookEmbedder.Embed(chartPart, chartSpace);
         }
 
         chartPart.ChartSpace = chartSpace;

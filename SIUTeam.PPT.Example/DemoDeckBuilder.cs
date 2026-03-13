@@ -278,6 +278,8 @@ internal static class DemoDeckBuilder
             chartTitle: "Revenue and Growth",
             options: new PptxChartOptions
             {
+                RenderStrategy = PptxChartRenderStrategy.NativePreferred,
+                EmbedWorkbookData = true,
                 ShowLegend = true,
                 ShowDataLabels = true,
                 ShowMarkers = true,
@@ -288,6 +290,27 @@ internal static class DemoDeckBuilder
             });
 
         slide.SetTransition(PptxTransitionType.Fade, 350);
+
+        var chartExSlide = CreateSectionSlide(ppt, "ChartEx Native Path", "Map chart running NativePreferred with workbook range bindings.");
+        var mapData = PptxChartData.Create(
+            new[] { "VN", "TH", "MY", "ID", "PH" },
+            new PptxChartSeries("Market Share", new[] { 22.0, 18.0, 14.0, 26.0, 20.0 }));
+
+        chartExSlide.AddChart(
+            PptxRect.FromPixels(90, 120, 860, 390),
+            PptxChartType.Map,
+            mapData,
+            chartTitle: "Regional Share",
+            options: new PptxChartOptions
+            {
+                RenderStrategy = PptxChartRenderStrategy.NativePreferred,
+                EmbedWorkbookData = true,
+                ShowLegend = true,
+                ShowDataLabels = true,
+                ShowLabelCategoryName = true,
+            });
+
+        chartExSlide.SetTransition(PptxTransitionType.Fade, 350);
     }
 
     private static void AddPictureSlides(PptxDocument ppt)

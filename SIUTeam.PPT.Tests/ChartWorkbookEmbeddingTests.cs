@@ -1,6 +1,7 @@
 using DocumentFormat.OpenXml.Drawing.Charts;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Validation;
 using SIUTeam.PPT;
 using Xunit;
 
@@ -145,6 +146,48 @@ public class ChartWorkbookEmbeddingTests
             Assert.Contains("Q4", cellValues);
             Assert.Contains("Revenue", cellValues);
             Assert.Contains("Cost", cellValues);
+        }
+        finally
+        {
+            if (File.Exists(filePath)) File.Delete(filePath);
+        }
+    }
+
+    [Fact]
+    public void EmbedWorkbookData_True_BindsChartReferencesToWorksheetRanges()
+    {
+        var filePath = OpenXmlTestHelper.CreateTempPath("chart-wb-formulas");
+        try
+        {
+            using (var ppt = PptxDocument.Create(filePath))
+            {
+                ppt.AddSlide().AddChart(
+                    PptxRect.FromPixels(80, 80, 800, 450),
+                    PptxChartType.Map,
+                    SampleData,
+                    chartTitle: null,
+                    options: new PptxChartOptions
+                    {
+                        RenderStrategy = PptxChartRenderStrategy.NativePreferred,
+                        EmbedWorkbookData = true,
+                    });
+                ppt.Save();
+            }
+
+            using var doc = PresentationDocument.Open(filePath, false);
+            var chartPart = doc.PresentationPart!.SlideParts.SelectMany(x => x.ChartParts).Single();
+
+            var formulas = chartPart.ChartSpace!
+                .Descendants<DocumentFormat.OpenXml.Drawing.Charts.Formula>()
+                .Select(x => x.Text)
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .ToList();
+
+            Assert.Contains(formulas, x => x!.Contains("'Chart Data'!$B$1:$E$1", StringComparison.Ordinal));
+            Assert.Contains(formulas, x => x!.Contains("'Chart Data'!$B$2:$E$2", StringComparison.Ordinal));
+
+            var errors = new OpenXmlValidator().Validate(doc).ToList();
+            Assert.Empty(errors);
         }
         finally
         {
