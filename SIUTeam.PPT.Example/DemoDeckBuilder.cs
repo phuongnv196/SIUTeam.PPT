@@ -55,6 +55,14 @@ internal static class DemoDeckBuilder
         AddChartSlide(ppt);
         AddPictureSlides(ppt);
 
+        AddTemplateBindingSlide(ppt);
+
+        ppt.BindTemplate(new
+        {
+            customer = new { name = "Contoso" },
+            flags = new { approved = true }
+        });
+
         ppt.Save();
     }
 
@@ -375,6 +383,39 @@ internal static class DemoDeckBuilder
                     Description = "Inserted from Stream with crop, flip, and grayscale"
                 })
             .SetTransition(PptxTransitionType.Fade, 350);
+    }
+
+    private static void AddTemplateBindingSlide(PptxDocument ppt)
+    {
+        var slide = CreateSectionSlide(ppt, "Template Binding", "Placeholder tokens split across multiple runs are resolved during bind.");
+
+        slide.AddTextBox(
+            PptxRect.FromPixels(60, 130, 900, 90),
+            new[]
+            {
+                new PptxParagraph
+                {
+                    Runs = new[]
+                    {
+                        new PptxTextRun("Customer: ") { FontFamily = "Aptos", FontSize = 1800, Color = Ink },
+                        new PptxTextRun("{{cust") { Bold = true, FontFamily = "Aptos", FontSize = 1800, Color = Accent },
+                        new PptxTextRun("omer.name}}") { Italic = true, FontFamily = "Aptos", FontSize = 1800, Color = Accent },
+                    }
+                },
+                new PptxParagraph
+                {
+                    Runs = new[]
+                    {
+                        new PptxTextRun("Status: ") { FontFamily = "Aptos", FontSize = 1800, Color = Ink },
+                        new PptxTextRun("{{#if flags.appr") { FontFamily = "Aptos", FontSize = 1800, Color = Ink },
+                        new PptxTextRun("oved}}Approved{{/if}}") { Bold = true, FontFamily = "Aptos", FontSize = 1800, Color = new PptxColor(50, 150, 80) },
+                    }
+                }
+            },
+            new PptxTextBodyOptions { MarginLeft = 45720, MarginTop = 22860, MarginRight = 45720, MarginBottom = 22860 },
+            "Template Binding Demo");
+
+        slide.SetTransition(PptxTransitionType.Fade, 350);
     }
 
     private static PptxSlide CreateSectionSlide(PptxDocument ppt, string title, string? subtitle)

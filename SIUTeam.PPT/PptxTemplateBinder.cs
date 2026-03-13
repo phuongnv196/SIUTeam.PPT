@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using DocumentFormat.OpenXml.Packaging;
+using A = DocumentFormat.OpenXml.Drawing;
 using DrawText = DocumentFormat.OpenXml.Drawing.Text;
 
 namespace SIUTeam.PPT;
@@ -28,8 +29,8 @@ public sealed class PptxTemplateBindOptions
 /// Scans all <c>A.Text</c> nodes across every slide and resolves <c>{{key}}</c>
 /// placeholders against the provided data model.
 /// <para>
-/// MVP scope: single-run placeholders only. Placeholders split across multiple
-/// DrawingML runs within one paragraph are not resolved in this version.
+/// Supports placeholder resolution both within a single run and across multiple
+/// DrawingML runs inside the same paragraph.
 /// </para>
 /// </summary>
 internal static class TemplateBinderEngine
@@ -65,26 +66,95 @@ internal static class TemplateBinderEngine
             "Slide content is not initialized.",
             detailCode: "TEMPLATE_SLIDE_NOT_INITIALIZED");
 
-        var textNodes = slide.Descendants<DrawText>().ToList();
         bool modified = false;
 
-        foreach (var node in textNodes)
+        foreach (var paragraph in slide.Descendants<A.Paragraph>().ToList())
         {
-            var original = node.Text;
-            if (original is null || !original.Contains("{{"))
-                continue;
-
-            string replaced = ResolveTemplateText(original, data, data, options);
-
-            if (replaced != original)
-            {
-                node.Text = replaced;
-                modified = true;
-            }
+            modified |= BindParagraph(paragraph, data, options);
         }
 
         if (modified)
             slidePart.Slide.Save();
+    }
+
+    private static bool BindParagraph(A.Paragraph paragraph, object data, PptxTemplateBindOptions options)
+    {
+        var textNodes = paragraph.Descendants<DrawText>().ToList();
+        if (textNodes.Count == 0)
+        {
+            return false;
+        }
+
+        var combinedOriginal = string.Concat(textNodes.Select(x => x.Text ?? string.Empty));
+        if (!combinedOriginal.Contains("{{", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var modified = false;
+        foreach (var node in textNodes)
+        {
+            var original = node.Text;
+            if (original is null || !original.Contains("{{", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var replaced = ResolveTemplateText(original, data, data, options);
+            if (replaced == original)
+            {
+                continue;
+            }
+
+            node.Text = replaced;
+            modified = true;
+        }
+
+        var combinedAfterNodePass = string.Concat(textNodes.Select(x => x.Text ?? string.Empty));
+        if (!combinedAfterNodePass.Contains("{{", StringComparison.Ordinal))
+        {
+            return modified;
+        }
+
+        var reconciled = ResolveTemplateText(combinedAfterNodePass, data, data, options);
+        if (reconciled == combinedAfterNodePass)
+        {
+            return modified;
+        }
+
+        RewriteParagraphRuns(paragraph, reconciled);
+        return true;
+    }
+
+    private static void RewriteParagraphRuns(A.Paragraph paragraph, string text)
+    {
+        var paragraphProperties = paragraph.ParagraphProperties is null
+            ? null
+            : (A.ParagraphProperties)paragraph.ParagraphProperties.CloneNode(true);
+        var firstRunProperties = paragraph.Descendants<A.RunProperties>().FirstOrDefault();
+        var endParagraphRunProperties = paragraph.GetFirstChild<A.EndParagraphRunProperties>();
+
+        paragraph.RemoveAllChildren();
+
+        if (paragraphProperties is not null)
+        {
+            paragraph.Append(paragraphProperties);
+        }
+
+        var textElement = new A.Text { Text = text };
+
+        if (firstRunProperties is not null)
+        {
+            paragraph.Append(new A.Run((A.RunProperties)firstRunProperties.CloneNode(true), textElement));
+        }
+        else
+        {
+            paragraph.Append(new A.Run(textElement));
+        }
+
+        paragraph.Append(endParagraphRunProperties is null
+            ? new A.EndParagraphRunProperties { Language = "en-US", Dirty = false }
+            : (A.EndParagraphRunProperties)endParagraphRunProperties.CloneNode(true));
     }
 
     private static string ResolveTemplateText(string input, object? context, object rootData, PptxTemplateBindOptions options)

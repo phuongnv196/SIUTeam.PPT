@@ -2,7 +2,7 @@
 
 ## Tong quan
 
-- Trang thai test hien tai: 128/128 tests pass.
+- Trang thai test hien tai: 130/130 tests pass.
 - Da co implementation cho nen tang WS2, WS3, WS4.
 - Da hoan tat WS1 matrix baseline + artifacts/reporting.
 - Chua hoan tat WS5 perf/devex.
@@ -68,10 +68,10 @@
 - [x] Da support repeat block {{#each ...}} ... {{/each}} trong text node.
 - [x] Da support {{this}} cho primitive item trong #each.
 - [x] Da co tests cho nested object/dictionary, strict/non-strict, if/each.
+- [x] Da support placeholder va block token split qua nhieu DrawingML runs trong cung paragraph.
 
 ### Chua lam
 
-- [ ] Chua support placeholder split qua nhieu DrawingML runs.
 - [ ] Chua support repeat slide duplication.
 - [ ] Chua support shape/table-row expansion cho #each theo output layout semantics.
 - [ ] Chua co parser/token-graph day du (hien tai dang regex MVP cho text node).

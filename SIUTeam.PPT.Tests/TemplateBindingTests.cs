@@ -274,6 +274,83 @@ public class TemplateBindingTests
         }
     }
 
+    [Fact]
+    public void BindTemplate_ResolvesPlaceholderSplitAcrossMultipleRuns()
+    {
+        var filePath = OpenXmlTestHelper.CreateTempPath("bind-split-runs-placeholder");
+        try
+        {
+            using (var ppt = PptxDocument.Create(filePath))
+            {
+                ppt.AddSlide().AddTextBox(
+                    PptxRect.FromPixels(50, 50, 700, 80),
+                    new[]
+                    {
+                        new PptxParagraph
+                        {
+                            Runs = new[]
+                            {
+                                new PptxTextRun("Hello ") { FontFamily = "Calibri", FontSize = 1800, Color = PptxColor.Black },
+                                new PptxTextRun("{{na") { Bold = true, FontFamily = "Calibri", FontSize = 1800, Color = PptxColor.Black },
+                                new PptxTextRun("me}}!") { Italic = true, FontFamily = "Calibri", FontSize = 1800, Color = PptxColor.Black },
+                            }
+                        }
+                    });
+
+                ppt.BindTemplate(new { name = "Alice" });
+                ppt.Save();
+            }
+
+            var allText = ReadAllText(filePath);
+            Assert.Contains("Hello Alice!", allText);
+            Assert.DoesNotContain("{{na", allText);
+            Assert.DoesNotContain("me}}", allText);
+        }
+        finally
+        {
+            if (File.Exists(filePath)) File.Delete(filePath);
+        }
+    }
+
+    [Fact]
+    public void BindTemplate_ResolvesIfBlockSplitAcrossMultipleRuns()
+    {
+        var filePath = OpenXmlTestHelper.CreateTempPath("bind-split-runs-if");
+        try
+        {
+            using (var ppt = PptxDocument.Create(filePath))
+            {
+                ppt.AddSlide().AddTextBox(
+                    PptxRect.FromPixels(50, 50, 700, 80),
+                    new[]
+                    {
+                        new PptxParagraph
+                        {
+                            Runs = new[]
+                            {
+                                new PptxTextRun("A "),
+                                new PptxTextRun("{{#if fl"),
+                                new PptxTextRun("ags.show}}YES"),
+                                new PptxTextRun("{{/if}} B"),
+                            }
+                        }
+                    });
+
+                ppt.BindTemplate(new { flags = new { show = true } });
+                ppt.Save();
+            }
+
+            var allText = ReadAllText(filePath);
+            Assert.Contains("A YES B", allText);
+            Assert.DoesNotContain("{{#if", allText);
+            Assert.DoesNotContain("{{/if}}", allText);
+        }
+        finally
+        {
+            if (File.Exists(filePath)) File.Delete(filePath);
+        }
+    }
+
     // ── StrictMode ────────────────────────────────────────────────────────────
 
     [Fact]
