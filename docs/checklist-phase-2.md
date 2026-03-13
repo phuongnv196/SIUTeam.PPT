@@ -1,0 +1,93 @@
+# Checklist Phase 2 (cap nhat 2026-03-13)
+
+## Tong quan
+
+- Trang thai test hien tai: 122/122 tests pass.
+- Da co implementation cho nen tang WS2, WS3, WS4.
+- Da hoan tat WS1 matrix baseline + artifacts/reporting.
+- Chua co implementation day du cho WS2 native fidelity 7/7 va WS5 perf/devex.
+
+## WS1 - Interop Matrix (Desktop/Web/Mac)
+
+### Da lam
+
+- [x] Co baseline interop smoke test cho 3 profile (desktop-windows, powerpoint-web, macos).
+- [x] Co package/schema assertions tren cac scenario baseline.
+- [x] Da co bo 10 scenario/profile theo matrix day du.
+- [x] Da co InteropScenarioCatalog data-driven.
+- [x] Da co InteropReportWriter xuat markdown/json artifact.
+- [x] Da co InteropReportWriter xuat artifact vao path co dinh trong repo (Artifacts/Interop/Latest).
+- [x] Da co InteropManualChecklist.md hoan chinh theo release gate.
+- [x] Da co aggregate pass-rate gate >= 95% theo tung environment trong matrix test.
+
+### Chua lam
+
+- [ ] (Khong con muc WS1 quan trong dang mo trong pham vi matrix baseline.)
+
+## WS2 - Chart Native Fidelity
+
+### Da lam
+
+- [x] Da them RenderStrategy (Auto, NativePreferred, FallbackOnly).
+- [x] Da co chart native/fallback selector thuc su theo strategy.
+- [x] Da co loi ro rang khi NativePreferred gap chart khong co native path (CHART_NO_NATIVE_RENDERER).
+- [x] Da bat dau ChartWorkbookEmbedder (EmbeddedPackagePart + externalData).
+- [x] Da co test cho render strategy va workbook embedding.
+
+### Chua lam
+
+- [ ] Chua dat 7/7 chart type uu tien co native extension path (chartEx/native fidelity muc cao).
+- [ ] Chua bind chart references toi workbook ranges theo model native day du.
+- [ ] Chua co baseline snapshot/validator tests cho toan bo nhom chart extension native.
+
+## WS3 - Reliability va Security Hardening
+
+### Da lam
+
+- [x] Da them PptxInputPolicy va PptxRuntimeOptions.
+- [x] Da them PptxOperationException co operation/context/detailCode.
+- [x] Da enforce guard rails cho image va template size/extension/readability.
+- [x] Da co negative tests cho input policy.
+
+### Chua lam
+
+- [ ] Chua hoan tat malformed OpenXml part hardening.
+- [ ] Chua hoan tat duplicate relation defensive checks nang cao.
+- [ ] Chua hoan tat missing/invalid part-id defensive checks toan dien theo top failure modes.
+
+## WS4 - Template Engine va Data Binding
+
+### Da lam
+
+- [x] Da co API BindTemplate(data, options).
+- [x] Da co StrictMode + RemoveUnresolvedPlaceholders.
+- [x] Da support text placeholder {{key}} va dotted path (vd: {{customer.name}}).
+- [x] Da support conditional block {{#if ...}} ... {{/if}} trong text node.
+- [x] Da support repeat block {{#each ...}} ... {{/each}} trong text node.
+- [x] Da support {{this}} cho primitive item trong #each.
+- [x] Da co tests cho nested object/dictionary, strict/non-strict, if/each.
+
+### Chua lam
+
+- [ ] Chua support placeholder split qua nhieu DrawingML runs.
+- [ ] Chua support repeat slide duplication.
+- [ ] Chua support shape/table-row expansion cho #each theo output layout semantics.
+- [ ] Chua co parser/token-graph day du (hien tai dang regex MVP cho text node).
+
+## WS5 - Performance, Tooling, Docs
+
+### Da lam
+
+- [x] Da tao project SIUTeam.PPT.Benchmarks (BenchmarkDotNet) va add vao solution.
+- [x] Da co 4 benchmark scenarios khoi tao: small deck, chart-heavy, image-heavy, edit-existing.
+
+### Chua lam
+
+- [ ] Chua co baseline metrics cho cac scenario lon.
+- [ ] Chua co perf regression gate >10% tren CI/local.
+- [ ] Chua hoan tat cookbook/migration notes/release checklist phase 2.
+
+## Ket luan
+
+- Da xong phan nen tang quan trong: policy hardening, chart strategy selector, workbook embedding bat dau, template binder MVP (text/if/each).
+- Cac phan can tiep tuc de dat release gate phase 2: WS2 native chart fidelity 7/7, WS3 hardening sau cung, WS4 expansion semantics, WS5 perf/devex.

@@ -1,0 +1,38 @@
+# Build artifacts
+[Bb]in/
+[Oo]bj/
+out/
+artifacts/
+
+# Test and coverage results
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+*.coveragexml
+coverage/
+
+# BenchmarkDotNet output
+BenchmarkDotNet.Artifacts/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# IDE folders
+.vs/
+.vscode/
+.idea/
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

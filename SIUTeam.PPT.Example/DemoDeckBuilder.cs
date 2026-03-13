@@ -1,0 +1,369 @@
+using SIUTeam.PPT;
+
+namespace SIUTeam.PPT.Example;
+
+internal static class DemoDeckBuilder
+{
+    private static readonly PptxColor Canvas = new(247, 249, 252);
+    private static readonly PptxColor Ink = new(28, 36, 54);
+    private static readonly PptxColor Accent = new(42, 98, 192);
+
+    public static void Build(string outputPath)
+    {
+        using var ppt = PptxDocument.Create(outputPath);
+
+        ppt.ApplyTheme(new PptxThemeOptions
+        {
+            Name = "SIU Demo Theme",
+            MajorLatinFont = "Aptos Display",
+            MinorLatinFont = "Aptos",
+            Accent1 = Accent,
+            Accent2 = new PptxColor(226, 116, 39),
+            Accent3 = new PptxColor(64, 160, 114)
+        });
+
+        ppt.AddSlideLayout(new PptxSlideLayoutOptions
+        {
+            Name = "Section Layout",
+            Kind = PptxSlideLayoutKind.TitleAndContent,
+            Placeholders = new[]
+            {
+                new PptxPlaceholderDefinition(PptxPlaceholderKind.Title, PptxRect.FromPixels(50, 26, 980, 56), "Section Title") { Index = 0 },
+                new PptxPlaceholderDefinition(PptxPlaceholderKind.Content, PptxRect.FromPixels(50, 100, 980, 460), "Section Content") { Index = 1 }
+            }
+        });
+
+        AddCoverSlide(ppt);
+        AddThemeLayoutSlide(ppt);
+        AddShapeGallerySlide(ppt, "Basic Shapes", new[]
+        {
+            (PptxShapeType.Rectangle, new PptxColor(77, 132, 218)),
+            (PptxShapeType.RoundRectangle, new PptxColor(70, 168, 104)),
+            (PptxShapeType.Ellipse, new PptxColor(214, 80, 72)),
+            (PptxShapeType.Diamond, new PptxColor(232, 154, 49)),
+            (PptxShapeType.Hexagon, new PptxColor(135, 98, 190))
+        });
+        AddShapeGallerySlide(ppt, "Arrows", new[]
+        {
+            (PptxShapeType.UpArrow, Accent),
+            (PptxShapeType.DownArrow, Accent),
+            (PptxShapeType.LeftArrow, Accent),
+            (PptxShapeType.RightArrow, Accent),
+            (PptxShapeType.LeftRightArrow, Accent)
+        });
+        AddRichTextAndTableSlide(ppt);
+        AddChartSlide(ppt);
+        AddPictureSlides(ppt);
+
+        ppt.Save();
+    }
+
+    private static void AddThemeLayoutSlide(PptxDocument ppt)
+    {
+        var slide = ppt.AddSlide("Section Layout")
+            .SetGradientBackground(new PptxGradientBackgroundOptions
+            {
+                AngleDegrees = 32,
+                Stops = new[]
+                {
+                    new PptxGradientStop(0, new PptxColor(246, 248, 252)),
+                    new PptxGradientStop(100, new PptxColor(214, 228, 248))
+                }
+            })
+            .AddTextBox(PptxRect.FromPixels(60, 34, 700, 50), "Theme, Layout, Master", 3000, "Aptos Display", Ink)
+            .AddTextBox(
+                PptxRect.FromPixels(60, 118, 980, 160),
+                new[]
+                {
+                    new PptxParagraph
+                    {
+                        Runs = new[]
+                        {
+                            new PptxTextRun("Custom theme colors and fonts are applied at document scope.") { FontFamily = "Aptos", FontSize = 1800, Color = Ink }
+                        },
+                        Bullet = new PptxBulletOptions { Type = PptxBulletType.Symbol, Character = '•', FontFamily = "Calibri" },
+                        LeftMargin = 228600,
+                        Indent = -228600
+                    },
+                    new PptxParagraph
+                    {
+                        Runs = new[]
+                        {
+                            new PptxTextRun("Reusable layouts define title/content placeholders for new slides.") { FontFamily = "Aptos", FontSize = 1800, Color = Ink }
+                        },
+                        Bullet = new PptxBulletOptions { Type = PptxBulletType.Symbol, Character = '•', FontFamily = "Calibri" },
+                        LeftMargin = 228600,
+                        Indent = -228600
+                    }
+                },
+                new PptxTextBodyOptions { MarginLeft = 45720, MarginTop = 22860, MarginRight = 45720, MarginBottom = 22860 },
+                "Theme Layout Notes")
+            .AddRectangle(PptxRect.FromPixels(700, 300, 250, 140), Accent, new PptxColor(24, 68, 140))
+            .AddTextBox(PptxRect.FromPixels(735, 345, 180, 50), "Master-aware\nsection slide", 1800, "Aptos", PptxColor.White);
+
+        slide.SetTransition(PptxTransitionType.Fade, 350);
+    }
+
+    private static void AddCoverSlide(PptxDocument ppt)
+    {
+        var slide = ppt.AddSlide()
+            .SetSolidBackground(Canvas)
+            .AddTextBox(
+                PptxRect.FromPixels(70, 50, 980, 90),
+                "SIUTeam.PPT Demo Deck",
+                fontSize: 3400,
+                fontColor: Ink)
+            .AddTextBox(
+                PptxRect.FromPixels(70, 145, 980, 60),
+                "Shapes, charts, images, text and animation built on Open XML.",
+                fontSize: 1800,
+                fontColor: new PptxColor(92, 104, 124))
+            .AddRectangle(
+                PptxRect.FromPixels(72, 248, 430, 180),
+                Accent,
+                new PptxColor(24, 68, 140))
+            .AddTextBox(
+                PptxRect.FromPixels(100, 290, 340, 90),
+                "Animated cover",
+                fontSize: 2200,
+                fontColor: PptxColor.White);
+
+        slide.AddAnimation(2, PptxAnimationEffect.Fade, opt =>
+        {
+            opt.Start = PptxAnimationStartMode.OnClick;
+            opt.DurationMs = 700;
+            opt.TextAnimation = PptxTextAnimationMode.ByParagraph;
+            opt.TextParagraphDelayMs = 180;
+        });
+
+        slide.AddAnimation(4, PptxAnimationEffect.GrowShrink, opt =>
+        {
+            opt.Start = PptxAnimationStartMode.WithPrevious;
+            opt.DurationMs = 900;
+            opt.DelayMs = 200;
+        });
+
+        slide.SetTransition(PptxTransitionType.Fade, 450);
+    }
+
+    private static void AddShapeGallerySlide(PptxDocument ppt, string title, IReadOnlyList<(PptxShapeType Shape, PptxColor Fill)> shapes)
+    {
+        var slide = CreateSectionSlide(ppt, title, null);
+
+        for (var index = 0; index < shapes.Count; index++)
+        {
+            var x = 60 + (index * 200);
+            slide.AddShape(
+                PptxRect.FromPixels(x, 120, 150, 150),
+                shapes[index].Shape,
+                fillColor: shapes[index].Fill,
+                text: shapes[index].Shape.ToString());
+        }
+
+        slide.SetTransition(PptxTransitionType.Fade, 350);
+    }
+
+    private static void AddRichTextAndTableSlide(PptxDocument ppt)
+    {
+        var slide = CreateSectionSlide(ppt, "Rich Text and Tables", "Text body options and per-cell formatting.");
+
+        slide.AddTextBox(
+            PptxRect.FromPixels(60, 110, 470, 240),
+            new[]
+            {
+                new PptxParagraph
+                {
+                    Runs = new[]
+                    {
+                        new PptxTextRun("Highlights") { Bold = true, FontFamily = "Aptos Display", FontSize = 2200, Color = Accent }
+                    },
+                    Alignment = PptxTextAlignment.Center,
+                    SpaceAfterPoints = 8
+                },
+                new PptxParagraph
+                {
+                    Runs = new[]
+                    {
+                        new PptxTextRun("Bold, italic, underline and custom font family.")
+                        {
+                            Italic = true,
+                            Underline = true,
+                            FontFamily = "Georgia",
+                            FontSize = 1700,
+                            Color = Ink
+                        }
+                    },
+                    Bullet = new PptxBulletOptions { Type = PptxBulletType.Symbol, Character = '•', FontFamily = "Calibri" },
+                    LeftMargin = 228600,
+                    Indent = -228600
+                },
+                new PptxParagraph
+                {
+                    Runs = new[]
+                    {
+                        new PptxTextRun("Numbered workflows and paragraph alignment.")
+                        {
+                            FontFamily = "Calibri",
+                            FontSize = 1700,
+                            Color = Ink
+                        }
+                    },
+                    Bullet = new PptxBulletOptions { Type = PptxBulletType.Numbered, StartAt = 2, FontFamily = "Calibri" },
+                    Alignment = PptxTextAlignment.Justify
+                }
+            },
+            new PptxTextBodyOptions
+            {
+                AutoFit = PptxTextAutoFitMode.Normal,
+                MarginLeft = 45720,
+                MarginTop = 22860,
+                MarginRight = 45720,
+                MarginBottom = 22860,
+                Anchor = PptxTextAnchor.Middle
+            },
+            "Rich Text Demo");
+
+        slide.AddTable(PptxRect.FromPixels(560, 110, 450, 220), 3, 2, name: "Metrics Table");
+        slide.SetTableCell("Metrics Table", 0, 0, new PptxTableCellOptions
+        {
+            Paragraphs = new[]
+            {
+                new PptxParagraph
+                {
+                    Runs = new[]
+                    {
+                        new PptxTextRun("Metric") { Bold = true, Color = PptxColor.White, FontSize = 1800 }
+                    },
+                    Alignment = PptxTextAlignment.Center
+                }
+            },
+            FillColor = Accent,
+            BorderColor = PptxColor.White
+        });
+        slide.SetTableCell("Metrics Table", 0, 1, new PptxTableCellOptions
+        {
+            Paragraphs = new[]
+            {
+                new PptxParagraph
+                {
+                    Runs = new[]
+                    {
+                        new PptxTextRun("Value") { Bold = true, Color = PptxColor.White, FontSize = 1800 }
+                    },
+                    Alignment = PptxTextAlignment.Center
+                }
+            },
+            FillColor = Accent,
+            BorderColor = PptxColor.White
+        });
+        slide.SetTableCellText("Metrics Table", 1, 0, "Revenue", 1700, "Calibri", Ink);
+        slide.SetTableCellText("Metrics Table", 1, 1, "$1.2M", 1700, "Consolas", new PptxColor(30, 120, 50));
+        slide.SetTableCellText("Metrics Table", 2, 0, "Margin", 1700, "Calibri", Ink);
+        slide.SetTableCellText("Metrics Table", 2, 1, "34%", 1700, "Consolas", new PptxColor(120, 90, 20));
+        slide.SetTransition(PptxTransitionType.Fade, 350);
+    }
+
+    private static void AddChartSlide(PptxDocument ppt)
+    {
+        var slide = CreateSectionSlide(ppt, "Charts", "Native PowerPoint chart parts with labels and axes.");
+        var data = PptxChartData.Create(
+            new[] { "Q1", "Q2", "Q3", "Q4" },
+            new PptxChartSeries("Revenue", new[] { 120.0, 145.0, 132.0, 160.0 }),
+            new PptxChartSeries("Growth", new[] { 8.0, 12.0, 7.0, 15.0 }));
+
+        slide.AddChart(
+            PptxRect.FromPixels(90, 120, 860, 390),
+            PptxChartType.ComboColumnLine,
+            data,
+            chartTitle: "Revenue and Growth",
+            options: new PptxChartOptions
+            {
+                ShowLegend = true,
+                ShowDataLabels = true,
+                ShowMarkers = true,
+                EnableSecondaryAxis = true,
+                CategoryAxisTitle = "Quarter",
+                ValueAxisTitle = "Revenue",
+                SecondaryValueAxisTitle = "Growth %"
+            });
+
+        slide.SetTransition(PptxTransitionType.Fade, 350);
+    }
+
+    private static void AddPictureSlides(PptxDocument ppt)
+    {
+        var imageBytes = DemoAssets.LoadTestImageBytes();
+        var imageDataUri = $"data:image/png;base64,{Convert.ToBase64String(imageBytes)}";
+
+        var overview = CreateSectionSlide(ppt, "Pictures", "Path, Base64, byte[], stream and compatibility notes.");
+        overview.AddTextBox(PptxRect.FromPixels(60, 110, 960, 40), "Path and stream based insertion with crop, rotation and effects.", 1600, "Calibri", Ink);
+        overview.AddTextBox(PptxRect.FromPixels(60, 160, 960, 40), "Accessibility metadata: alt text, title and description.", 1600, "Calibri", Ink);
+        overview.AddTextBox(PptxRect.FromPixels(60, 210, 960, 40), "Compatibility review for SVG, HEIC, AVIF and WEBP.", 1600, "Calibri", Ink);
+        overview.SetTransition(PptxTransitionType.Fade, 350);
+
+        using var stream = new MemoryStream(imageBytes, writable: false);
+        var detail = CreateSectionSlide(ppt, "Image Input APIs", "Three equivalent insertion paths with different effects.");
+        detail.AddTextBox(PptxRect.FromPixels(60, 95, 300, 30), "Base64", 1500, "Calibri", Ink)
+            .AddTextBox(PptxRect.FromPixels(420, 95, 300, 30), "byte[]", 1500, "Calibri", Ink)
+            .AddTextBox(PptxRect.FromPixels(780, 95, 300, 30), "Stream", 1500, "Calibri", Ink)
+            .AddImageFromBase64(
+                PptxRect.FromPixels(60, 130, 280, 280),
+                imageDataUri,
+                options: new PptxPictureOptions
+                {
+                    BorderColor = Accent,
+                    BorderWidthEmu = 12700,
+                    TransparencyPercent = 25000,
+                    EnableShadow = true,
+                    AltText = "Base64 image demo",
+                    Description = "Inserted from Base64 with transparency and shadow"
+                })
+            .AddImage(
+                PptxRect.FromPixels(420, 130, 280, 280),
+                imageBytes,
+                ".png",
+                new PptxPictureOptions
+                {
+                    BorderColor = new PptxColor(50, 150, 80),
+                    BorderWidthEmu = 12700,
+                    RotationDegrees = 15,
+                    HorizontalFlip = true,
+                    EnableReflection = true,
+                    BrightnessOffset = 15,
+                    ContrastOffset = 20,
+                    AltText = "Byte array image demo",
+                    Description = "Inserted from byte[] with rotate, flip, reflection, brightness, and contrast"
+                })
+            .AddImage(
+                PptxRect.FromPixels(780, 130, 280, 280),
+                stream,
+                ".png",
+                new PptxPictureOptions
+                {
+                    BorderColor = new PptxColor(180, 70, 30),
+                    BorderWidthEmu = 12700,
+                    CropLeft = 12000,
+                    CropTop = 8000,
+                    CropRight = 12000,
+                    CropBottom = 8000,
+                    VerticalFlip = true,
+                    GrayscalePercent = 100000,
+                    AltText = "Stream image demo",
+                    Description = "Inserted from Stream with crop, flip, and grayscale"
+                })
+            .SetTransition(PptxTransitionType.Fade, 350);
+    }
+
+    private static PptxSlide CreateSectionSlide(PptxDocument ppt, string title, string? subtitle)
+    {
+        var slide = ppt.AddSlide("Section Layout").SetSolidBackground(PptxColor.White);
+        slide.AddTextBox(PptxRect.FromPixels(60, 30, 1000, 60), title, 2800, "Calibri", Ink);
+
+        if (!string.IsNullOrWhiteSpace(subtitle))
+        {
+            slide.AddTextBox(PptxRect.FromPixels(60, 78, 1000, 36), subtitle, 1500, "Calibri", new PptxColor(98, 108, 122));
+        }
+
+        return slide;
+    }
+}

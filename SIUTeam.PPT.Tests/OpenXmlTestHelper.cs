@@ -1,0 +1,90 @@
+using System.IO.Compression;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Validation;
+using Xunit;
+
+namespace SIUTeam.PPT.Tests;
+
+internal static partial class OpenXmlTestHelper
+{
+    public static string CreateTempPath(string prefix, string extension = ".pptx")
+    {
+        return Path.Combine(Path.GetTempPath(), $"{prefix}-{Guid.NewGuid():N}{extension}");
+    }
+
+    public static void AssertPackageValid(string filePath)
+    {
+        using var document = PresentationDocument.Open(filePath, false);
+        var validator = new OpenXmlValidator();
+        AssertNoValidationErrors(validator.Validate(document));
+    }
+
+    public static void AssertNoValidationErrors(IEnumerable<ValidationErrorInfo> errors)
+    {
+        var list = errors.ToList();
+        if (list.Count == 0)
+        {
+            return;
+        }
+
+        var details = string.Join(
+            Environment.NewLine,
+            list.Select(x => $"{x.Description} | Part: {x.Part?.Uri} | Path: {x.Path?.XPath}"));
+
+        Assert.Fail(details);
+    }
+
+    public static void AssertGoldenFileMatches(string baselineFileName, string actualXml)
+    {
+        var baselinePath = Path.Combine(GetTestsProjectRoot(), "Baselines", baselineFileName);
+        Assert.True(File.Exists(baselinePath), $"Missing baseline file: {baselinePath}");
+
+        var expected = NormalizeXml(File.ReadAllText(baselinePath));
+        var actual = NormalizeXml(actualXml);
+        Assert.Equal(expected, actual);
+    }
+
+    public static string ReadPackageEntryXml(string packagePath, string entryName)
+    {
+        using var archive = ZipFile.OpenRead(packagePath);
+        var entry = archive.GetEntry(entryName);
+        Assert.NotNull(entry);
+
+        using var stream = entry!.Open();
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
+    public static string GetTestsProjectRoot()
+    {
+        var current = new DirectoryInfo(AppContext.BaseDirectory);
+        while (current is not null)
+        {
+            if (File.Exists(Path.Combine(current.FullName, "SIUTeam.PPT.Tests.csproj")))
+            {
+                return current.FullName;
+            }
+
+            current = current.Parent;
+        }
+
+        throw new DirectoryNotFoundException("Could not locate the SIUTeam.PPT.Tests project root.");
+    }
+
+    private static string NormalizeXml(string xml)
+    {
+        var document = XDocument.Parse(xml, LoadOptions.PreserveWhitespace);
+        var normalized = document.ToString(SaveOptions.DisableFormatting);
+        normalized = RelationshipIdRegex().Replace(normalized, "rId#");
+        normalized = ChartAxisIdRegex().Replace(normalized, "$1AXIS#$2");
+        return normalized;
+    }
+
+    [GeneratedRegex("rId\\d+|R[0-9A-Fa-f]+")]
+    private static partial Regex RelationshipIdRegex();
+
+    [GeneratedRegex("(<c:(?:axId|crossAx) val=\")\\d+(\"\\s*/?>)")]
+    private static partial Regex ChartAxisIdRegex();
+}

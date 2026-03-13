@@ -1,0 +1,153 @@
+using BenchmarkDotNet.Attributes;
+using SIUTeam.PPT;
+
+namespace SIUTeam.PPT.Benchmarks;
+
+[MemoryDiagnoser]
+public class DeckBuildBenchmarks
+{
+    private const string TinyPngBase64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO7+6VQAAAAASUVORK5CYII=";
+
+    private string _workspaceRoot = string.Empty;
+    private string _seedDeckPath = string.Empty;
+    private byte[] _tinyPng = Array.Empty<byte>();
+
+    [GlobalSetup]
+    public void GlobalSetup()
+    {
+        _workspaceRoot = Path.Combine(Path.GetTempPath(), "SIUTeam.PPT.Benchmarks", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(_workspaceRoot);
+
+        _tinyPng = Convert.FromBase64String(TinyPngBase64);
+        _seedDeckPath = Path.Combine(_workspaceRoot, "seed-existing.pptx");
+
+        using (var ppt = PptxDocument.Create(_seedDeckPath))
+        {
+            for (var i = 0; i < 8; i++)
+            {
+                ppt.AddSlide().AddTextBox(
+                    PptxRect.FromPixels(48, 48, 640, 80),
+                    $"Seed slide {i + 1}");
+            }
+        }
+    }
+
+    [GlobalCleanup]
+    public void GlobalCleanup()
+    {
+        if (Directory.Exists(_workspaceRoot))
+        {
+            Directory.Delete(_workspaceRoot, recursive: true);
+        }
+    }
+
+    [Benchmark]
+    public long SmallDeck_Create10Slides()
+    {
+        var path = Path.Combine(_workspaceRoot, $"small-{Guid.NewGuid():N}.pptx");
+        using (var ppt = PptxDocument.Create(path))
+        {
+            for (var i = 0; i < 10; i++)
+            {
+                ppt.AddSlide().AddTextBox(
+                    PptxRect.FromPixels(72, 72, 700, 90),
+                    $"Slide {i + 1}: baseline text");
+            }
+        }
+
+        return new FileInfo(path).Length;
+    }
+
+    [Benchmark]
+    public long ChartHeavy_Create12Charts()
+    {
+        var path = Path.Combine(_workspaceRoot, $"chart-heavy-{Guid.NewGuid():N}.pptx");
+        var data = BuildChartData(pointCount: 16, seriesCount: 3);
+
+        using (var ppt = PptxDocument.Create(path))
+        {
+            for (var i = 0; i < 12; i++)
+            {
+                var slide = ppt.AddSlide();
+                slide.AddTextBox(
+                    PptxRect.FromPixels(40, 30, 720, 50),
+                    $"Chart slide {i + 1}");
+
+                slide.AddChart(
+                    PptxRect.FromPixels(60, 100, 620, 320),
+                    PptxChartType.Line,
+                    data,
+                    $"Series set {i + 1}",
+                    new PptxChartOptions
+                    {
+                        RenderStrategy = PptxChartRenderStrategy.Auto,
+                        EmbedWorkbookData = true,
+                        ShowLegend = true,
+                        ShowDataLabels = false,
+                    });
+            }
+        }
+
+        return new FileInfo(path).Length;
+    }
+
+    [Benchmark]
+    public long ImageHeavy_Create40Images()
+    {
+        var path = Path.Combine(_workspaceRoot, $"image-heavy-{Guid.NewGuid():N}.pptx");
+
+        using (var ppt = PptxDocument.Create(path))
+        {
+            for (var i = 0; i < 10; i++)
+            {
+                var slide = ppt.AddSlide();
+                for (var j = 0; j < 4; j++)
+                {
+                    var x = 60 + (j * 160);
+                    slide.AddImage(
+                        PptxRect.FromPixels(x, 100, 120, 120),
+                        _tinyPng,
+                        ".png");
+                }
+            }
+        }
+
+        return new FileInfo(path).Length;
+    }
+
+    [Benchmark]
+    public int EditExisting_OpenAndAppend()
+    {
+        var path = Path.Combine(_workspaceRoot, $"edit-existing-{Guid.NewGuid():N}.pptx");
+        File.Copy(_seedDeckPath, path, overwrite: true);
+
+        using (var ppt = PptxDocument.Open(path))
+        {
+            for (var i = 0; i < 4; i++)
+            {
+                ppt.AddSlide().AddTextBox(
+                    PptxRect.FromPixels(64, 64, 680, 80),
+                    $"Appended slide {i + 1}");
+            }
+
+            return ppt.GetSlideCount();
+        }
+    }
+
+    private static PptxChartData BuildChartData(int pointCount, int seriesCount)
+    {
+        var categories = Enumerable.Range(1, pointCount)
+            .Select(i => $"P{i}")
+            .ToArray();
+
+        var series = Enumerable.Range(1, seriesCount)
+            .Select(seriesIndex => new PptxChartSeries(
+                $"S{seriesIndex}",
+                Enumerable.Range(1, pointCount)
+                    .Select(pointIndex => (double)(pointIndex * (seriesIndex + 1)))
+                    .ToArray()))
+            .ToArray();
+
+        return PptxChartData.Create(categories, series);
+    }
+}
