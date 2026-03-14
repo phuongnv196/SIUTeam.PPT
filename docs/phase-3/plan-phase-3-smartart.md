@@ -287,3 +287,8 @@ Exit criteria:
 - `Open-XML-SDK-main/generated/.../schemas_openxmlformats_org_drawingml_2006_diagram.g.cs`
 - `Open-XML-SDK-main/generated/.../Part_DiagramDataPart.g.cs`
 - `Open-XML-SDK-main/test/DocumentFormat.OpenXml.Tests/GeneratedClass001.cs`
+
+## 10) Related Documents
+
+- [detail-design-phase-3-smartart.md](detail-design-phase-3-smartart.md)
+- [checklist-phase-3-smartart.md](checklist-phase-3-smartart.md)

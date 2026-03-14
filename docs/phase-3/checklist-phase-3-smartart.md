@@ -106,3 +106,8 @@
 
 - [ ] Phase 3 release gate is not met yet.
 - [ ] Target outcome: ship shape-based SmartArt with create + convert, plus a clear feasibility decision for native SmartArt.
+
+## Related Documents
+
+- [plan-phase-3-smartart.md](plan-phase-3-smartart.md)
+- [detail-design-phase-3-smartart.md](detail-design-phase-3-smartart.md)
