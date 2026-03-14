@@ -41,6 +41,8 @@ internal static class BenchmarkMetricsRunner
         {
             var scenarios = new[]
             {
+                Measure("SmartArt_Process100Nodes", benchmarks.SmartArt_Process100Nodes),
+                Measure("SmartArt_Hierarchy50Nodes", benchmarks.SmartArt_Hierarchy50Nodes),
                 Measure("MediumDeck_Create50Slides", benchmarks.MediumDeck_Create50Slides),
                 Measure("LargeDeck_Create200Slides", benchmarks.LargeDeck_Create200Slides),
                 Measure("ChartHeavy_Create12Charts", benchmarks.ChartHeavy_Create12Charts),
@@ -113,7 +115,7 @@ internal static class BenchmarkMetricsRunner
     private static string BuildMarkdown(BenchmarkMetricsReport report)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("# SIUTeam.PPT Phase 2 Baseline Metrics");
+        sb.AppendLine("# SIUTeam.PPT Phase 3 SmartArt Metrics");
         sb.AppendLine();
         sb.AppendLine($"- GeneratedAtUtc: {report.GeneratedAtUtc:O}");
         sb.AppendLine($"- Machine: {report.MachineName}");

@@ -167,4 +167,62 @@ public static class GoldenFileScenarioBuilder
 
         ppt.Save();
     }
+
+    public static void CreateSmartArtSnapshot(string filePath)
+    {
+        using var ppt = PptxDocument.Create(filePath);
+        var slide = ppt.AddSlide().SetSolidBackground(new PptxColor(247, 249, 252));
+
+        slide.AddSmartArt(new[] { "Collect", "Validate", "Transform", "Publish" });
+
+        ppt.Save();
+    }
+
+    public static void CreateSmartArtDataBindingSnapshot(string filePath)
+    {
+        using var ppt = PptxDocument.Create(filePath);
+        var slide = ppt.AddSlide().SetSolidBackground(new PptxColor(247, 249, 252));
+
+        var pipeline = new[]
+        {
+            new { Label = "Collect" },
+            new { Label = "Validate" },
+            new { Label = "Transform" },
+            new { Label = "Publish" },
+        };
+
+        slide.AddSmartArtFromCollection(
+            pipeline,
+            x => x.Label,
+            PptxSmartArtLayoutType.Process,
+            new PptxSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(60, 80, 960, 150),
+                StylePreset = PptxSmartArtStylePreset.Professional,
+            });
+
+        var org = new[]
+        {
+            new OrgNode("ceo", "CEO", null),
+            new OrgNode("prod", "Head of Product", "ceo"),
+            new OrgNode("eng", "Head of Engineering", "ceo"),
+            new OrgNode("qa", "QA Lead", "eng"),
+        };
+
+        slide.AddOrgChartSmartArtFromParentChild(
+            org,
+            x => x.Id,
+            x => x.ParentId,
+            x => x.Title,
+            new PptxSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(60, 250, 960, 240),
+                StylePreset = PptxSmartArtStylePreset.Natural,
+                ShowConnectors = true,
+            });
+
+        ppt.Save();
+    }
+
+    private sealed record OrgNode(string Id, string Title, string? ParentId);
 }

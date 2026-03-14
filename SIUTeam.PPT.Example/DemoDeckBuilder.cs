@@ -51,6 +51,10 @@ internal static class DemoDeckBuilder
             (PptxShapeType.RightArrow, Accent),
             (PptxShapeType.LeftRightArrow, Accent)
         });
+        AddSmartArtSlide(ppt);
+        AddSmartArtConversionSlide(ppt);
+        AddAdvancedSmartArtHeuristicsSlide(ppt);
+        AddSmartArtDataBindingSlide(ppt);
         AddPerCharacterFormattingSlide(ppt);
         AddRichTextAndTableSlide(ppt);
         AddChartSlide(ppt);
@@ -281,6 +285,229 @@ internal static class DemoDeckBuilder
         slide.SetTableCellText("Metrics Table", 1, 1, "$1.2M", 1700, "Consolas", new PptxColor(30, 120, 50));
         slide.SetTableCellText("Metrics Table", 2, 0, "Margin", 1700, "Calibri", Ink);
         slide.SetTableCellText("Metrics Table", 2, 1, "34%", 1700, "Consolas", new PptxColor(120, 90, 20));
+        slide.SetTransition(PptxTransitionType.Fade, 350);
+    }
+
+    private static void AddSmartArtSlide(PptxDocument ppt)
+    {
+        var slide = CreateSectionSlide(ppt, "SmartArt (Phase 3 Baseline)", "Shape-based Process/List generation.");
+
+        slide.AddSmartArt(
+            new[] { "Collect", "Validate", "Transform", "Publish" },
+            new PptxSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(60, 140, 960, 180),
+                StylePreset = PptxSmartArtStylePreset.Professional,
+                UseRoundedNodes = true,
+                ShowConnectors = true,
+            });
+
+        slide.AddTextBox(
+            PptxRect.FromPixels(60, 350, 960, 70),
+            "WS1/WS2 kickoff: AddSmartArt supports List/Process with deterministic linear layout.",
+            1500,
+            "Aptos",
+            new PptxColor(76, 88, 106));
+
+        slide.SetTransition(PptxTransitionType.Fade, 350);
+    }
+
+    private static void AddSmartArtConversionSlide(PptxDocument ppt)
+    {
+        var slide = CreateSectionSlide(ppt, "Convert Shapes -> SmartArt", "WS3 linear conversion baseline with heuristics.");
+
+        slide.AddShape(PptxRect.FromPixels(90, 150, 220, 95), PptxShapeType.Rectangle, new PptxColor(223, 236, 252), Accent, "Capture", 1500)
+            .AddShape(PptxRect.FromPixels(390, 150, 220, 95), PptxShapeType.Rectangle, new PptxColor(223, 236, 252), Accent, "Review", 1500)
+            .AddShape(PptxRect.FromPixels(690, 150, 220, 95), PptxShapeType.Rectangle, new PptxColor(223, 236, 252), Accent, "Release", 1500);
+
+        var sourceShapeNames = slide.GetShapeNames()
+            .Where(x => x.StartsWith("Rectangle ", StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+
+        slide.ConvertShapesToSmartArt(new PptxShapeToSmartArtOptions
+        {
+            SourceShapeNames = sourceShapeNames,
+            AutoDetectLayout = true,
+            SmartArtOptions = new PptxSmartArtOptions
+            {
+                DefaultNodeFillColor = new PptxColor(209, 228, 252),
+                DefaultNodeOutlineColor = new PptxColor(52, 97, 171),
+                ConnectorColor = new PptxColor(42, 98, 192),
+                ShowConnectors = true,
+                UseRoundedNodes = true,
+            }
+        });
+
+        slide.AddTextBox(
+            PptxRect.FromPixels(90, 320, 910, 70),
+            "Source rectangles are detected left-to-right, converted, and replaced by SmartArt nodes.",
+            1500,
+            "Aptos",
+            new PptxColor(76, 88, 106));
+
+        slide.SetTransition(PptxTransitionType.Fade, 350);
+    }
+
+    private static void AddAdvancedSmartArtHeuristicsSlide(PptxDocument ppt)
+    {
+        var slide = CreateSectionSlide(ppt, "WS3 Advanced Conversion", "Auto-detect hierarchy, cycle, and matrix topologies.");
+
+        // Hierarchy source shapes
+        var beforeHierarchy = slide.GetShapeNames();
+        slide.AddShape(PptxRect.FromPixels(120, 120, 170, 70), PptxShapeType.Rectangle, text: "Lead")
+            .AddShape(PptxRect.FromPixels(40, 230, 170, 70), PptxShapeType.Rectangle, text: "Dev")
+            .AddShape(PptxRect.FromPixels(200, 230, 170, 70), PptxShapeType.Rectangle, text: "Ops");
+        var hierarchyNames = slide.GetShapeNames().Except(beforeHierarchy).ToArray();
+
+        slide.ConvertShapesToSmartArt(new PptxShapeToSmartArtOptions
+        {
+            SourceShapeNames = hierarchyNames,
+            AutoDetectLayout = true,
+            SmartArtOptions = new PptxSmartArtOptions
+            {
+                DefaultNodeFillColor = new PptxColor(219, 236, 252),
+                DefaultNodeOutlineColor = new PptxColor(56, 103, 178),
+                ConnectorColor = new PptxColor(56, 103, 178),
+                UseRoundedNodes = true,
+                ShowConnectors = true,
+            }
+        });
+
+        // Cycle source shapes
+        var beforeCycle = slide.GetShapeNames();
+        slide.AddShape(PptxRect.FromPixels(470, 115, 140, 60), PptxShapeType.Rectangle, text: "Plan")
+            .AddShape(PptxRect.FromPixels(620, 185, 140, 60), PptxShapeType.Rectangle, text: "Build")
+            .AddShape(PptxRect.FromPixels(570, 300, 140, 60), PptxShapeType.Rectangle, text: "Deploy")
+            .AddShape(PptxRect.FromPixels(370, 300, 140, 60), PptxShapeType.Rectangle, text: "Measure")
+            .AddShape(PptxRect.FromPixels(320, 185, 140, 60), PptxShapeType.Rectangle, text: "Learn");
+        var cycleNames = slide.GetShapeNames().Except(beforeCycle).ToArray();
+
+        slide.ConvertShapesToSmartArt(new PptxShapeToSmartArtOptions
+        {
+            SourceShapeNames = cycleNames,
+            TargetLayout = PptxSmartArtLayoutType.Cycle,
+            AutoDetectLayout = false,
+            SmartArtOptions = new PptxSmartArtOptions
+            {
+                DefaultNodeFillColor = new PptxColor(222, 246, 228),
+                DefaultNodeOutlineColor = new PptxColor(49, 129, 84),
+                ConnectorColor = new PptxColor(49, 129, 84),
+                UseRoundedNodes = true,
+                ShowConnectors = true,
+            }
+        });
+
+        // Matrix source shapes
+        var beforeMatrix = slide.GetShapeNames();
+        slide.AddShape(PptxRect.FromPixels(760, 120, 150, 65), PptxShapeType.Rectangle, text: "Q1")
+            .AddShape(PptxRect.FromPixels(930, 120, 150, 65), PptxShapeType.Rectangle, text: "Q2")
+            .AddShape(PptxRect.FromPixels(760, 230, 150, 65), PptxShapeType.Rectangle, text: "Q3")
+            .AddShape(PptxRect.FromPixels(930, 230, 150, 65), PptxShapeType.Rectangle, text: "Q4");
+        var matrixNames = slide.GetShapeNames().Except(beforeMatrix).ToArray();
+
+        slide.ConvertShapesToSmartArt(new PptxShapeToSmartArtOptions
+        {
+            SourceShapeNames = matrixNames,
+            TargetLayout = PptxSmartArtLayoutType.Matrix,
+            AutoDetectLayout = false,
+            SmartArtOptions = new PptxSmartArtOptions
+            {
+                DefaultNodeFillColor = new PptxColor(254, 236, 214),
+                DefaultNodeOutlineColor = new PptxColor(188, 112, 39),
+                ConnectorColor = new PptxColor(188, 112, 39),
+                UseRoundedNodes = true,
+                ShowConnectors = false,
+            }
+        });
+
+        // Pyramid source shapes
+        var beforePyramid = slide.GetShapeNames();
+        slide.AddShape(PptxRect.FromPixels(760, 300, 150, 55), PptxShapeType.Rectangle, text: "Vision")
+            .AddShape(PptxRect.FromPixels(685, 365, 150, 55), PptxShapeType.Rectangle, text: "Plan")
+            .AddShape(PptxRect.FromPixels(835, 365, 150, 55), PptxShapeType.Rectangle, text: "Operate")
+            .AddShape(PptxRect.FromPixels(610, 430, 150, 55), PptxShapeType.Rectangle, text: "Build")
+            .AddShape(PptxRect.FromPixels(760, 430, 150, 55), PptxShapeType.Rectangle, text: "Ship")
+            .AddShape(PptxRect.FromPixels(910, 430, 150, 55), PptxShapeType.Rectangle, text: "Scale");
+        var pyramidNames = slide.GetShapeNames().Except(beforePyramid).ToArray();
+
+        slide.ConvertShapesToSmartArt(new PptxShapeToSmartArtOptions
+        {
+            SourceShapeNames = pyramidNames,
+            AutoDetectLayout = true,
+            SmartArtOptions = new PptxSmartArtOptions
+            {
+                DefaultNodeFillColor = new PptxColor(236, 225, 255),
+                DefaultNodeOutlineColor = new PptxColor(108, 80, 176),
+                ConnectorColor = new PptxColor(108, 80, 176),
+                UseRoundedNodes = true,
+                ShowConnectors = true,
+            }
+        });
+
+        slide.AddTextBox(
+            PptxRect.FromPixels(70, 350, 1000, 60),
+            "Auto-detect now supports hierarchy, cycle, matrix, and pyramid topologies in WS3 advanced baseline.",
+            1400,
+            "Aptos",
+            new PptxColor(82, 92, 108));
+
+        slide.SetTransition(PptxTransitionType.Fade, 350);
+    }
+
+    private static void AddSmartArtDataBindingSlide(PptxDocument ppt)
+    {
+        var slide = CreateSectionSlide(ppt, "WS4 Data Binding Helpers", "Create SmartArt from collections and tree models.");
+
+        var pipeline = new[]
+        {
+            new { Label = "Intake" },
+            new { Label = "Normalize" },
+            new { Label = "Validate" },
+            new { Label = "Publish" },
+        };
+
+        slide.AddSmartArtFromCollection(
+            pipeline,
+            x => x.Label,
+            PptxSmartArtLayoutType.Process,
+            new PptxSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(60, 120, 960, 130),
+                StylePreset = PptxSmartArtStylePreset.Professional,
+            });
+
+        var orgRoots = new[]
+        {
+            new OrgTreeNode(
+                "CEO",
+                "Executive",
+                new[]
+                {
+                    new OrgTreeNode("Head of Product", "Product"),
+                    new OrgTreeNode(
+                        "Head of Engineering",
+                        "Engineering",
+                        new[]
+                        {
+                            new OrgTreeNode("Platform", "Platform"),
+                            new OrgTreeNode("QA", "Quality"),
+                        }),
+                }),
+        };
+
+        slide.AddOrgChartSmartArtFromTree(
+            orgRoots,
+            x => x.Children,
+            x => $"{x.Title} - {x.Name}",
+            x => x.Name,
+            new PptxSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(60, 270, 960, 220),
+                StylePreset = PptxSmartArtStylePreset.Natural,
+                UseRoundedNodes = true,
+                ShowConnectors = true,
+            });
+
         slide.SetTransition(PptxTransitionType.Fade, 350);
     }
 
@@ -527,4 +754,6 @@ internal static class DemoDeckBuilder
 
         return slide;
     }
+
+    private sealed record OrgTreeNode(string Name, string Title, IReadOnlyList<OrgTreeNode>? Children = null);
 }

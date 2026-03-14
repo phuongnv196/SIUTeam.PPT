@@ -1,6 +1,6 @@
 param(
-    [string]$BaselinePath = "Artifacts/Benchmarks/Baseline/phase-2-baseline.json",
-    [string]$CurrentPath = "Artifacts/Benchmarks/Latest/phase-2-metrics.json",
+    [string]$BaselinePath = "Artifacts/Benchmarks/Baseline/phase-3-baseline.json",
+    [string]$CurrentPath = "Artifacts/Benchmarks/Latest/phase-3-metrics.json",
     [double]$MaxRegressionPercent = 10.0
 )
 

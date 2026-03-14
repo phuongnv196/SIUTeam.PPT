@@ -312,3 +312,190 @@ to keep scope, architecture, and validation status synchronized.
 
 - [plan-phase-3-smartart.md](plan-phase-3-smartart.md)
 - [checklist-phase-3-smartart.md](checklist-phase-3-smartart.md)
+- [template-binder-smartart-analysis.md](template-binder-smartart-analysis.md)
+- [interop-manual-checklist-phase-3-smartart.md](interop-manual-checklist-phase-3-smartart.md)
+- [interop-notes-phase-3-smartart.md](interop-notes-phase-3-smartart.md)
+- [cookbook-phase-3-smartart.md](cookbook-phase-3-smartart.md)
+- [migration-notes-phase-3-smartart.md](migration-notes-phase-3-smartart.md)
+- [release-checklist-phase-3-smartart.md](release-checklist-phase-3-smartart.md)
+- [ws5-native-smartart-research.md](ws5-native-smartart-research.md)
+- [ws5-native-smartart-viability-memo.md](ws5-native-smartart-viability-memo.md)
+
+## 9. Kickoff Status (2026-03-14)
+
+Implemented in the first execution slice:
+
+1. WS1 baseline API delivered:
+- SmartArt model types and `AddSmartArt(...)` API overloads are available in `PptxSlide`.
+
+2. WS2 baseline rendering delivered:
+- Deterministic linear renderer for List/Process is implemented using existing shape and line primitives.
+
+3. Validation and regression coverage delivered:
+- New focused tests for SmartArt API behavior.
+- New golden snapshot baseline for SmartArt slide XML.
+- Full test suite passes and example deck validates with zero package errors.
+
+Deferred to next slices:
+- Native SmartArt diagram-part research implementation.
+
+## 10. WS3 Execution Update (2026-03-14)
+
+Implemented in WS3 baseline slice:
+
+1. Conversion API surface:
+- Added `ConvertShapesToSmartArt(...)` on `PptxSlide`.
+- Added `PptxShapeToSmartArtOptions` with explicit target layout or auto-detect mode.
+
+2. Conversion heuristic baseline:
+- Added deterministic linear-flow detection (left-to-right sequence).
+- Added source-shape selection support (`SourceShapeNames`) for explicit conversion scope.
+
+3. Fallback and diagnostics:
+- Added `PptxSmartArtConversionException` with `PptxSmartArtConvertCode`.
+- Baseline codes: `UnsupportedTopology`, `AmbiguousLayout`, `EmptySelection`.
+
+4. Quality and verification:
+- Added conversion-focused tests for success and unsupported-topology fallback.
+- Full test suite passed and example deck validated with zero package errors.
+
+Still deferred in WS3:
+- Additional topology classes beyond current baseline.
+
+## 11. WS3 Advanced Update (2026-03-14)
+
+Completed in this slice:
+
+1. Advanced conversion heuristics:
+- Added auto-detect scoring for hierarchy/cycle/matrix.
+- Added strong cycle-pattern discriminator to reduce hierarchy false positives.
+
+2. Topology-specific conversion planning:
+- Added deterministic ordering strategies per layout family.
+- Added parent inference from vertical topology for hierarchy conversion.
+
+3. Rendering support alignment:
+- Implemented shape-based renderers for hierarchy, cycle, and matrix/relationship baseline.
+
+4. Verification:
+- Added tests for hierarchy/cycle/matrix conversion success scenarios.
+- Full test suite passed and example deck validated with zero package errors.
+
+## 12. WS2/WS3 Pyramid Closure Update (2026-03-14)
+
+Completed in this slice:
+
+1. Pyramid rendering baseline:
+- Added deterministic shape-based pyramid renderer for tiered node arrangement.
+
+2. Pyramid conversion detection:
+- Added strong pyramid-pattern discriminator in auto-detect path before generic scoring.
+- Reduced false ambiguity with hierarchy in triangular/tiered source geometry.
+
+3. Verification:
+- Added tests for pyramid creation and pyramid conversion flows.
+- Focused SmartArt tests passed (9/9).
+- Full test suite passed (145/145).
+- Example deck generation validated with zero package errors.
+
+## 13. WS4 Data Binding Integration Update (2026-03-14)
+
+Completed in this slice:
+
+1. Data-driven helper APIs:
+- Added `AddSmartArtFromCollection<T>(...)` to generate List/Process SmartArt from enumerable inputs.
+- Added `AddOrgChartSmartArtFromParentChild<T>(...)` for parent-child records.
+- Added `AddOrgChartSmartArtFromTree<T>(...)` for tree-based object models.
+
+2. Guardrails and behavior:
+- Collection helper is intentionally constrained to List/Process layouts.
+- Org chart helpers enforce non-empty input and deterministic node identity rules.
+- Missing labels are normalized to empty strings to preserve package validity.
+
+3. Example integration:
+- Added WS4 demo slide that combines collection-based process generation and tree-based hierarchy generation.
+
+4. Template binder reuse analysis:
+- Documented composition-first reuse strategy where binder materializes text/data first, then SmartArt helpers build diagram output.
+- Kept SmartArt helpers independent from binder internals per Phase 3 guardrail.
+
+5. Verification:
+- Focused SmartArt tests passed (15/15).
+- Full test suite passed (152/152).
+- Example deck generation validated with zero package errors.
+
+## 14. WS6 Snapshot Coverage Update (2026-03-14)
+
+Completed in this slice:
+
+1. Added WS4 SmartArt golden scenario:
+- `CreateSmartArtDataBindingSnapshot(...)` produces deterministic WS4 create-from-data output.
+
+2. Added WS4 golden regression test:
+- `SmartArtDataBindingXmlMatchesGoldenFile` protects WS4 XML structure against accidental drift.
+
+3. Added baseline artifact:
+- `smartart-ws4.snapshot.xml` under test baselines.
+
+## 15. WS6 Benchmark Coverage Update (2026-03-14)
+
+Completed in this slice:
+
+1. Added SmartArt benchmark scenarios for target node scales:
+- `SmartArt_Process100Nodes`
+- `SmartArt_Hierarchy50Nodes`
+
+2. Updated benchmark reporting for Phase 3 output artifacts:
+- `phase-3-metrics.json`
+- `phase-3-metrics.md`
+
+3. Executed benchmark script and generated latest metrics under:
+- `Artifacts/Benchmarks/Latest/`
+
+## 16. WS6 Interop + Docs Update (2026-03-14)
+
+Completed in this slice:
+
+1. Interop artifacts and manual checklist:
+- Added manual checklist for SmartArt review across Desktop/Web/Mac.
+- Added interop notes template for release evidence capture.
+
+2. Documentation set:
+- Added SmartArt cookbook for create/convert/data-binding workflows.
+- Added SmartArt migration notes for Phase 3 API adoption.
+- Added SmartArt release checklist for go/no-go execution.
+
+## 17. WS5 Native SmartArt R&D Update (2026-03-14)
+
+Completed in this slice:
+
+1. Reverse-engineering evidence:
+- Captured native SmartArt donors for list/process and hierarchy families.
+- Extracted layout URNs (`list1`, `vList5`, `orgChart1#3`).
+
+2. Part graph documentation:
+- Documented observed slide-level native diagram relationships:
+    - `diagramData`, `diagramLayout`, `diagramQuickStyle`, `diagramColors`, `diagramDrawing`.
+
+3. Viability gate closure:
+- Added explicit decision memo: defer native SmartArt authoring to Phase 4.
+- Kept Phase 3 production scope focused on shape-based SmartArt create + convert.
+
+4. Remaining manual gap:
+- PowerPoint Desktop roundtrip verification for newly authored native SmartArt remains pending.
+
+## 18. Desktop Roundtrip Closure Update (2026-03-14)
+
+Completed in this slice:
+
+1. Desktop interop execution:
+- Opened and saved the generated SmartArt sample deck using PowerPoint Desktop COM automation.
+- Produced roundtrip artifact: `SIUTeam.PPT.Example\\bin\\Debug\\net8.0\\demo-output-desktop-roundtrip.pptx`.
+
+2. Verification signal:
+- Automation completed without COM errors.
+- Observed slide count in PowerPoint object model: 17.
+
+3. Tracking closure:
+- WS5 desktop roundtrip evidence item marked complete in checklist.
+- Phase 3 release gate marked as met.

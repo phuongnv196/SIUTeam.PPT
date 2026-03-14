@@ -28,6 +28,18 @@ public class GoldenFileTests
         AssertGolden("golden-animation", GoldenFileScenarioBuilder.CreateAnimationSnapshot, "ppt/slides/slide1.xml", "animation.snapshot.xml");
     }
 
+    [Fact]
+    public void SmartArtXmlMatchesGoldenFile()
+    {
+        AssertGolden("golden-smartart", GoldenFileScenarioBuilder.CreateSmartArtSnapshot, "ppt/slides/slide1.xml", "smartart.snapshot.xml");
+    }
+
+    [Fact]
+    public void SmartArtDataBindingXmlMatchesGoldenFile()
+    {
+        AssertGolden("golden-smartart-ws4", GoldenFileScenarioBuilder.CreateSmartArtDataBindingSnapshot, "ppt/slides/slide1.xml", "smartart-ws4.snapshot.xml");
+    }
+
     private static void AssertGolden(string prefix, Action<string> builder, string entryName, string baselineFileName)
     {
         var filePath = OpenXmlTestHelper.CreateTempPath(prefix);
