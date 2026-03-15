@@ -1,38 +1,38 @@
 # SIUTeam.PPT
 
-Thu vien .NET su dung Microsoft DocumentFormat.OpenXml de tao/chinh sua file PowerPoint (PPTX).
+SIUTeam.PPT is a .NET library for creating and editing PowerPoint (PPTX) files with Open XML.
 
-## Trang thai hien tai
+## Current Status
 
-- V1 roadmap da hoan tat (Uu tien 1 -> 8).
-- Thu vien da bao phu tao moi, edit file co san, chart, shape, animation, text/table, theme/layout/master.
-- Test suite hien co da co golden file regression va package validation.
+- v1 roadmap implementation is complete.
+- The library covers new deck creation and existing deck editing.
+- Core areas include charts, shapes, text/table, animations, and theme/layout/master flows.
+- Test coverage includes package validation and golden snapshot regression.
 
-## Da co san trong v1
+## Implemented in v1
 
-- Tao presentation moi.
-- Mo va edit file PPTX co san (`Open`, doc danh sach slide, xoa/move/duplicate, sua noi dung).
-- Tao slide theo layout mac dinh hoac layout tuy chinh.
-- Them text box va rich text (run style, bullet/numbering, alignment, spacing, autofit, vertical text).
-- Them shape, line/connector, action button, equation shape.
-- Them image tu path/base64/byte[]/stream, ho tro crop/rotate/flip/transparency va metadata.
-- Them table (style, border/fill, merge/split, rich text tung o).
-- Them chart voi API thong nhat `AddChart(...)` va chart options (legend/label/axis/marker/secondary axis).
-- Dat background solid color.
-- Dat gradient background va image background.
-- Dat transition co ban (none, fade, push, wipe).
-- Them animation cho object voi Start/Duration/Delay/Trigger, text animation, repeat/rewind/auto-reverse, update/remove/reorder.
-- Them theme/layout/master APIs (`ApplyTheme`, `AddSlideLayout`, `CreateFromTemplate`).
+- Create new presentations.
+- Open and edit existing PPTX files (`Open`, list slides, delete/move/duplicate, update content).
+- Add slides with default or custom layouts.
+- Add text boxes and rich text (run style, bullets/numbering, alignment, spacing, autofit, vertical text).
+- Add shapes, lines/connectors, action-style buttons, and equation shapes.
+- Add images from path/base64/byte[]/stream with crop/rotate/flip/transparency support.
+- Add tables (styles, borders/fills, merge/split, rich text in cells).
+- Add charts through a unified `AddChart(...)` API with legend/labels/axes/markers/secondary-axis options.
+- Set solid, gradient, and image slide backgrounds.
+- Set basic transitions (none, fade, push, wipe).
+- Add detailed object animations (timing, trigger, text animation, repeat/rewind/auto-reverse, update/remove/reorder).
+- Apply theme/layout/master APIs (`ApplyTheme`, `AddSlideLayout`, `CreateFromTemplate`).
 
-## Test va on dinh
+## Test and Stability
 
-- OpenXml package validation cho cac scenario chinh.
-- Golden-file snapshot regression cho slide/chart/image/animation.
-- Example deck sinh ra va validate 0 loi.
+- OpenXml package validation for key scenarios.
+- Golden-file snapshot regression for slide/chart/image/animation outputs.
+- Example deck generation with 0 validator errors.
 
-## Chart type support
+## Chart Type Support
 
-Da co API cho tat ca nhom chart type duoi day:
+Supported chart families include:
 
 - Column: ClusteredColumn, StackedColumn, Column3D
 - Bar: ClusteredBar, StackedBar, Bar3D
@@ -45,29 +45,29 @@ Da co API cho tat ca nhom chart type duoi day:
 - ComboColumnLine
 - Map, Treemap, Sunburst, Histogram, BoxWhisker, Waterfall, Funnel
 
-Ghi chu quan trong:
+Important note:
 
-- Cac chart Office moi (Map, Treemap, Sunburst, Histogram, BoxWhisker, Waterfall, Funnel) hien duoc map ve chart fallback an toan de dam bao file mo on dinh tren PowerPoint.
+- Newer Office chart types (Map, Treemap, Sunburst, Histogram, BoxWhisker, Waterfall, Funnel) currently use safe fallback mappings to keep files stable across PowerPoint environments.
 
-## Backlog Phase 2 (tom tat)
+## Phase 2 Backlog (Summary)
 
-- Interop matrix: test toi thieu cho PowerPoint Desktop, PowerPoint Web, PowerPoint Mac.
-- Chart native extensions: thay fallback chart Office moi bang extension schema phu hop.
-- Reliability/Security: hardening input, gioi han payload, loi co context de debug.
-- Template engine: binding placeholders + dieu kien lap/ghep noi dung.
-- DevEx: benchmark/perf gates va tooling ho tro tao deck tu data.
+- Interop matrix across PowerPoint Desktop, Web, and Mac.
+- Native chart extensions for newer Office chart schemas.
+- Reliability and security hardening (input limits and richer diagnostics).
+- Template engine (placeholder binding and conditional/repeat composition).
+- DevEx improvements (benchmarks/perf gates and tooling for data-driven deck generation).
 
-## Animation support
+## Animation Support
 
-Da ho tro API animation chi tiet cho object:
+Detailed animation authoring is supported:
 
 - Start mode: `OnClick`, `WithPrevious`, `AfterPrevious`
 - Timing: `DurationMs`, `DelayMs`
-- Trigger: `TriggerShapeName` (click vao shape khac de kich hoat)
-- Text Animation: `None`, `AllAtOnce`, `ByParagraph` + `TextParagraphDelayMs` + `TextReverseOrder`
+- Trigger: `TriggerShapeName`
+- Text animation: `None`, `AllAtOnce`, `ByParagraph` + paragraph delay + reverse order
 - Effect groups: Entrance, Emphasis, Exit, Motion Path
 
-Vi du:
+Example:
 
 ```csharp
 slide.AddAnimation(2, PptxAnimationEffect.Fade, opt =>
@@ -86,7 +86,7 @@ slide.AddAnimation(4, PptxAnimationEffect.GrowShrink, opt =>
 });
 ```
 
-## Vi du nhanh
+## Quick Example
 
 ```csharp
 using SIUTeam.PPT;
