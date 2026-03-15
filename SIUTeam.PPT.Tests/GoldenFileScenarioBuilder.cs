@@ -224,5 +224,118 @@ public static class GoldenFileScenarioBuilder
         ppt.Save();
     }
 
+    public static void CreateNativeSmartArtListSnapshot(string filePath)
+    {
+        using var ppt = PptxDocument.Create(filePath);
+        var slide = ppt.AddSlide().SetSolidBackground(new PptxColor(247, 249, 252));
+        slide.AddNativeSmartArt(
+            new[] { "Requirements", "Design", "Build", "Ship" },
+            PptxSmartArtLayoutType.List,
+            new PptxNativeSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(60, 120, 880, 220),
+                StylePreset = PptxSmartArtStylePreset.Professional,
+            });
+        ppt.Save();
+    }
+
+    public static void CreateNativeSmartArtProcessSnapshot(string filePath)
+    {
+        using var ppt = PptxDocument.Create(filePath);
+        var slide = ppt.AddSlide().SetSolidBackground(new PptxColor(247, 249, 252));
+        slide.AddNativeSmartArt(
+            new[] { "Collect", "Validate", "Transform", "Publish" },
+            PptxSmartArtLayoutType.Process,
+            new PptxNativeSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(60, 120, 960, 180),
+                StylePreset = PptxSmartArtStylePreset.Professional,
+            });
+        ppt.Save();
+    }
+
+    public static void CreateNativeSmartArtHierarchySnapshot(string filePath)
+    {
+        using var ppt = PptxDocument.Create(filePath);
+        var slide = ppt.AddSlide().SetSolidBackground(new PptxColor(247, 249, 252));
+        slide.AddNativeOrgChartSmartArtFromParentChild(
+            new[]
+            {
+                new OrgNode("ceo", "CEO", null),
+                new OrgNode("eng", "Engineering", "ceo"),
+                new OrgNode("ops", "Operations", "ceo"),
+                new OrgNode("qa", "QA", "eng"),
+            },
+            x => x.Id,
+            x => x.ParentId,
+            x => x.Title,
+            new PptxNativeSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(60, 100, 960, 320),
+                StylePreset = PptxSmartArtStylePreset.Natural,
+            });
+        ppt.Save();
+    }
+
+    public static void CreateNativeSmartArtCycleSnapshot(string filePath)
+    {
+        using var ppt = PptxDocument.Create(filePath);
+        var slide = ppt.AddSlide().SetSolidBackground(new PptxColor(247, 249, 252));
+        slide.AddNativeSmartArt(
+            new[] { "Plan", "Build", "Run", "Learn" },
+            PptxSmartArtLayoutType.Cycle,
+            new PptxNativeSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(160, 100, 700, 320),
+                StylePreset = PptxSmartArtStylePreset.Natural,
+            });
+        ppt.Save();
+    }
+
+    public static void CreateNativeSmartArtMatrixSnapshot(string filePath)
+    {
+        using var ppt = PptxDocument.Create(filePath);
+        var slide = ppt.AddSlide().SetSolidBackground(new PptxColor(247, 249, 252));
+        slide.AddNativeSmartArt(
+            new[] { "People", "Process", "Data", "Platform" },
+            PptxSmartArtLayoutType.Matrix,
+            new PptxNativeSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(140, 110, 720, 300),
+                StylePreset = PptxSmartArtStylePreset.Professional,
+            });
+        ppt.Save();
+    }
+
+    public static void CreateNativeSmartArtRelationshipSnapshot(string filePath)
+    {
+        using var ppt = PptxDocument.Create(filePath);
+        var slide = ppt.AddSlide().SetSolidBackground(new PptxColor(247, 249, 252));
+        slide.AddNativeSmartArt(
+            new[] { "Input", "Mapping", "Outcome" },
+            PptxSmartArtLayoutType.Relationship,
+            new PptxNativeSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(180, 120, 680, 260),
+                StylePreset = PptxSmartArtStylePreset.Contrast,
+            });
+        ppt.Save();
+    }
+
+    public static void CreateNativeSmartArtPyramidSnapshot(string filePath)
+    {
+        using var ppt = PptxDocument.Create(filePath);
+        var slide = ppt.AddSlide().SetSolidBackground(new PptxColor(247, 249, 252));
+        slide.AddNativeSmartArt(
+            new[] { "Foundation", "Execution", "Outcome" },
+            PptxSmartArtLayoutType.Pyramid,
+            new PptxNativeSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(220, 90, 600, 340),
+                StylePreset = PptxSmartArtStylePreset.Professional,
+            });
+        ppt.Save();
+    }
+
     private sealed record OrgNode(string Id, string Title, string? ParentId);
 }

@@ -41,9 +41,14 @@ internal static partial class OpenXmlTestHelper
         var baselinePath = Path.Combine(GetTestsProjectRoot(), "Baselines", baselineFileName);
         Assert.True(File.Exists(baselinePath), $"Missing baseline file: {baselinePath}");
 
-        var expected = NormalizeXml(File.ReadAllText(baselinePath));
-        var actual = NormalizeXml(actualXml);
+        var expected = NormalizeXmlForSnapshot(File.ReadAllText(baselinePath));
+        var actual = NormalizeXmlForSnapshot(actualXml);
         Assert.Equal(expected, actual);
+    }
+
+    public static string NormalizeXmlForSnapshot(string xml)
+    {
+        return NormalizeXml(xml);
     }
 
     public static string ReadPackageEntryXml(string packagePath, string entryName)
@@ -111,6 +116,7 @@ internal static partial class OpenXmlTestHelper
         var document = XDocument.Parse(xml, LoadOptions.PreserveWhitespace);
         var normalized = document.ToString(SaveOptions.DisableFormatting);
         normalized = RelationshipIdRegex().Replace(normalized, "rId#");
+        normalized = GuidRegex().Replace(normalized, "{GUID#}");
         normalized = ChartAxisIdRegex().Replace(normalized, "$1AXIS#$2");
         return normalized;
     }
@@ -120,4 +126,7 @@ internal static partial class OpenXmlTestHelper
 
     [GeneratedRegex("(<c:(?:axId|crossAx) val=\")\\d+(\"\\s*/?>)")]
     private static partial Regex ChartAxisIdRegex();
+
+    [GeneratedRegex(@"\{[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\}")]
+    private static partial Regex GuidRegex();
 }

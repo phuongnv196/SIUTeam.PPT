@@ -203,6 +203,52 @@ public class DeckBuildBenchmarks
         return new FileInfo(path).Length;
     }
 
+    [Benchmark]
+    public long NativeSmartArt_Process100Nodes()
+    {
+        var path = Path.Combine(_workspaceRoot, $"native-smartart-process-100-{Guid.NewGuid():N}.pptx");
+        var items = Enumerable.Range(1, 100).Select(i => $"Step {i}").ToArray();
+
+        using (var ppt = PptxDocument.Create(path))
+        {
+            var slide = ppt.AddSlide();
+            slide.AddNativeSmartArt(
+                items,
+                PptxSmartArtLayoutType.Process,
+                new PptxNativeSmartArtOptions
+                {
+                    Bounds = PptxRect.FromPixels(40, 90, 1180, 240),
+                    StylePreset = PptxSmartArtStylePreset.Professional,
+                });
+        }
+
+        return new FileInfo(path).Length;
+    }
+
+    [Benchmark]
+    public long NativeSmartArt_Hierarchy50Nodes()
+    {
+        var path = Path.Combine(_workspaceRoot, $"native-smartart-hierarchy-50-{Guid.NewGuid():N}.pptx");
+        var nodes = BuildHierarchyNodes(50);
+
+        using (var ppt = PptxDocument.Create(path))
+        {
+            var slide = ppt.AddSlide();
+            slide.AddNativeOrgChartSmartArtFromParentChild(
+                nodes,
+                idSelector: x => x.Id,
+                parentIdSelector: x => x.ParentId,
+                textSelector: x => x.Label,
+                options: new PptxNativeSmartArtOptions
+                {
+                    Bounds = PptxRect.FromPixels(40, 70, 1180, 560),
+                    StylePreset = PptxSmartArtStylePreset.Natural,
+                });
+        }
+
+        return new FileInfo(path).Length;
+    }
+
     private static IReadOnlyList<HierarchyNode> BuildHierarchyNodes(int count)
     {
         var nodes = new List<HierarchyNode>(count);

@@ -55,6 +55,8 @@ internal static class DemoDeckBuilder
         AddSmartArtConversionSlide(ppt);
         AddAdvancedSmartArtHeuristicsSlide(ppt);
         AddSmartArtDataBindingSlide(ppt);
+        AddNativeSmartArtSlide(ppt);
+        AddNativeSmartArtFamiliesSlide(ppt);
         AddPerCharacterFormattingSlide(ppt);
         AddRichTextAndTableSlide(ppt);
         AddChartSlide(ppt);
@@ -739,6 +741,88 @@ internal static class DemoDeckBuilder
         slide.AddTextBox(PptxRect.FromPixels(60, 140, 900, 70), "Name: {{name}}", 2200, "Aptos Display", Ink);
         slide.AddTextBox(PptxRect.FromPixels(60, 220, 900, 50), "Role: {{role}}", 1800, "Aptos", Ink);
         slide.AddTextBox(PptxRect.FromPixels(60, 290, 900, 50), "Score: {{score}}", 1800, "Consolas", Accent);
+        slide.SetTransition(PptxTransitionType.Fade, 350);
+    }
+
+    private static void AddNativeSmartArtSlide(PptxDocument ppt)
+    {
+        var slide = CreateSectionSlide(ppt, "Native SmartArt (Phase 4)", "Open XML diagram parts — Process, List, Hierarchy.");
+
+        // Process layout
+        slide.AddNativeSmartArt(
+            new[] { "Collect", "Validate", "Transform", "Publish" },
+            PptxSmartArtLayoutType.Process,
+            new PptxNativeSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(60, 130, 960, 160),
+                StylePreset = PptxSmartArtStylePreset.Professional,
+            });
+
+        // List layout
+        slide.AddNativeSmartArt(
+            new[] { "Reliability", "Performance", "Security" },
+            PptxSmartArtLayoutType.List,
+            new PptxNativeSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(60, 310, 450, 180),
+            });
+
+        // Hierarchy layout (org chart)
+        slide.AddNativeOrgChartSmartArtFromTree(
+            new[] { new OrgTreeNode("CEO", "Executive", new[]
+            {
+                new OrgTreeNode("Engineering", "Lead"),
+                new OrgTreeNode("Product", "Lead"),
+            }) },
+            x => x.Children,
+            x => x.Name,
+            options: new PptxNativeSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(530, 310, 490, 180),
+            });
+
+        slide.SetTransition(PptxTransitionType.Fade, 350);
+    }
+
+    private static void AddNativeSmartArtFamiliesSlide(PptxDocument ppt)
+    {
+        var slide = CreateSectionSlide(ppt, "Native SmartArt Families", "Cycle, Matrix, Relationship, Pyramid.");
+
+        slide.AddNativeSmartArt(
+            new[] { "Plan", "Build", "Run", "Learn" },
+            PptxSmartArtLayoutType.Cycle,
+            new PptxNativeSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(50, 120, 460, 150),
+                StylePreset = PptxSmartArtStylePreset.Natural,
+            });
+
+        slide.AddNativeSmartArt(
+            new[] { "Strengths", "Weaknesses", "Opportunities", "Risks" },
+            PptxSmartArtLayoutType.Matrix,
+            new PptxNativeSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(530, 120, 460, 150),
+                StylePreset = PptxSmartArtStylePreset.Professional,
+            });
+
+        slide.AddNativeSmartArt(
+            new[] { "Input", "Mapping", "Outcome" },
+            PptxSmartArtLayoutType.Relationship,
+            new PptxNativeSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(50, 310, 460, 150),
+                StylePreset = PptxSmartArtStylePreset.Contrast,
+            });
+
+        slide.AddNativeSmartArt(
+            new[] { "Base", "Middle", "Top" },
+            PptxSmartArtLayoutType.Pyramid,
+            new PptxNativeSmartArtOptions
+            {
+                Bounds = PptxRect.FromPixels(530, 310, 460, 150),
+            });
+
         slide.SetTransition(PptxTransitionType.Fade, 350);
     }
 

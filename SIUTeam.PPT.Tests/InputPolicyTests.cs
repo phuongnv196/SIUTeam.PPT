@@ -3,6 +3,7 @@ using Xunit;
 
 namespace SIUTeam.PPT.Tests;
 
+[Collection(TestCollections.GlobalStateSerialCollection)]
 public class InputPolicyTests
 {
     [Fact]
